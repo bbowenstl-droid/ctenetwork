@@ -1,3 +1,12 @@
+# CTE Network — Front page refresh (Dec 2026)
+
+- **Scoreboard strip** across the top of Home: all six matchups with owner avatars, live scores (or records before kickoff), status, and next key date on wide screens. Built from the same Sleeper data the page already loads.
+- **Lead story + Top headlines** replace the slogan hero. The lead art uses the avatars of the owners the story is about (or Carl/Anita for their columns, or the crest); byline shows author and time.
+- **Week top scores** list (last completed week, with result and opponent) next to Standings.
+- Section heads in plain sentence case; repeated taglines removed from Home ("Big egos…", "Questionable credentials…", "Same league…", "No innocent bystanders"). League hub is a compact link grid and now includes Rivalries.
+- Offline: the strip shows one quiet line instead of error cards.
+- New files: `css/cte-frontpage.css`, `js/cte-frontpage.js` (Home only). Service worker cache bumped to v44.
+
 # CTE Network v35
 
 - Commissioner panel opens from `sportsbook.html?commissioner` or `#commissioner` and scrolls into view.

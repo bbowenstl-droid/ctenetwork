@@ -9,7 +9,7 @@ const shortTitle=s=>s.title.replace(/^ANITA ON THE SIDELINE:\s*/i,'').replace(/^
 const cover=s=>`<a href="${href(s)}" class="n-cover-link ${picture(s)?'':'n-cover-text'}"><div class="n-cover-art ${picture(s)?.includes('carl')?'is-carl':''}"><span class="n-cover-watermark" aria-hidden="true">CTE</span>${picture(s)?`<img src="${picture(s)}" alt="${esc(s.author||'CTE Network analyst')}" fetchpriority="high">`:''}</div><div class="n-cover-copy"><span class="n-cover-category">${esc(s.category)} <i></i> ${date(s.date)}</span><h2>${esc(shortTitle(s))}</h2><p>${esc(s.excerpt)}</p><div class="n-cover-bottom"><span>${esc(s.author||'CTE Network')}</span><span class="n-cover-cta">Read story <b>↗</b></span></div></div></a>`;
 const storyRow=(s,i)=>`<a class="n-story-row" href="${href(s)}"><span class="n-story-number">${String(i+1).padStart(2,'0')}</span><div><span class="n-label">${esc(s.category)} / ${date(s.date)}</span><h3>${esc(shortTitle(s))}</h3></div><span class="n-story-arrow">↗</span></a>`;
 const error=(message)=>`<div class="n-error"><strong>We couldn't connect to Sleeper.</strong><p>${esc(message||'Scores will return when the connection is available.')}</p><button class="n-button" data-refresh>Try again ↻</button></div>`;
-if(view==='index'){if(stories[0])$('homeLead').innerHTML=cover(stories[0]);$('homeStories').innerHTML=stories.slice(1,5).map(storyRow).join('')}
+if(view==='index'&&!$('cteFront')){if(stories[0])$('homeLead').innerHTML=cover(stories[0]);$('homeStories').innerHTML=stories.slice(1,5).map(storyRow).join('')}
 if(view==='news'){
  const lead=document.body.dataset.author?stories.find(s=>/anita|holly/i.test((s.author||'')+' '+s.title)):stories[0];if(lead&&$('newsLead'))$('newsLead').innerHTML=cover(lead);
  const bucket=s=>/sportsbook/i.test(s.category||'')?'Sportsbook':/anita|holly/i.test(s.author||s.title)?'Anita':/carl|scaries/i.test(s.category+' '+s.title)?'Carl':/recap/i.test(s.category)?'Recaps':/preview/i.test(s.category)?'Previews':'League';
@@ -42,7 +42,7 @@ function renderHomePulse(){
  const done=CTE_LeagueEngine.completedWeek(snapshot.league);
  const status=CTE_LeagueEngine.gameStatus(snapshot.league,snapshot.week);
  value.textContent='Week '+snapshot.week+' · '+(status==='final'?'Final':status==='live'?'In progress':'Upcoming');
- detail.textContent='Season '+snapshot.season+' · '+done+' completed week'+(done===1?'':'s')+' recorded by Sleeper.';
+ detail.textContent=$('cteFront')?'Season '+snapshot.season:'Season '+snapshot.season+' · '+done+' completed week'+(done===1?'':'s')+' recorded by Sleeper.';
 }
 function renderPlayoffs(){
  const host=$('playoffField');if(!host||!snapshot)return;
