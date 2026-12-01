@@ -1,6 +1,6 @@
 /* CTE Network — "In the news" on owner pages (Dec 2026).
- * Lists the stories that talk about this owner, newest first; stories where the owner is in
- * the headline are marked. The story list is read from news.html at runtime, so a new story
+ * Lists the stories that are about this owner (named in the headline, or among the three
+ * most-mentioned owners), newest first, and counts the other stories that mention them. The story list is read from news.html at runtime, so a new story
  * shows up here as soon as it is added to the Newsroom — no second list to maintain.
  */
 (function () {
@@ -30,18 +30,18 @@
     try {
       const [, where] = await Promise.all([stories(), anchor()]);
       const K = window.CTE_StoryKit; if (!K || !where) return;
-      const mine = K.sorted().filter(s => K.ownersIn(s).includes(owner));
+      const all = K.sorted(), mine = all.filter(s => K.isAbout(s, owner)), others = all.filter(s => !K.isAbout(s, owner) && K.ownersIn(s).includes(owner)).length;
       if (!mine.length) return;
       const name = LD.owners[owner].name;
       const date = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      const row = s => { const top = K.leadCast(s).includes(owner);
-        return `<a class="on-item" href="${K.href(s)}"><span class="on-meta">${esc(s.category)} · ${esc(date(s.date))}${top ? '<b>Featured</b>' : ''}</span><strong>${esc(K.clean(s.title))}</strong></a>`; };
+      const row = s => {
+        return `<a class="on-item" href="${K.href(s)}"><span class="on-meta">${esc(s.category)} · ${esc(date(s.date))}</span><strong>${esc(K.clean(s.title))}</strong></a>`; };
       const SHOW = 6;
       const sec = document.createElement('section');
       sec.className = 'profile-news';
-      sec.innerHTML = `<article class="league-card"><div class="section-head compact"><div><div class="eyebrow">CTE Network</div><h2>In the News</h2></div><span class="mini-link">${mine.length} ${mine.length === 1 ? 'story' : 'stories'} about ${esc(name)}</span></div>` +
+      sec.innerHTML = `<article class="league-card"><div class="section-head compact"><div><div class="eyebrow">CTE Network</div><h2>In the News</h2></div><a class="mini-link" href="news.html">Newsroom →</a></div>` +
         `<div class="on-list">${mine.slice(0, SHOW).map(row).join('')}</div>` +
-        (mine.length > SHOW ? `<div class="on-more" hidden>${mine.slice(SHOW).map(row).join('')}</div><button type="button" class="on-more-btn">Show all ${mine.length}</button>` : '') + '</article>';
+        (mine.length > SHOW ? `<div class="on-more" hidden>${mine.slice(SHOW).map(row).join('')}</div><button type="button" class="on-more-btn">Show all ${mine.length}</button>` : '') + (others ? `<p class="on-note">${esc(name)} also shows up in ${others} other ${others === 1 ? 'story' : 'stories'}.</p>` : '') + '</article>';
       sec.querySelector('.on-more-btn')?.addEventListener('click', e => { sec.querySelector('.on-more').hidden = false; e.currentTarget.remove(); });
       where.before(sec);
     } catch (_) { /* news is optional on this page */ }

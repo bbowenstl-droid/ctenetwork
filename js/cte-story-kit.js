@@ -48,11 +48,15 @@
     const firstAt = id => { const i = head.toLowerCase().search(new RegExp('\\b' + name(id).toLowerCase() + '\\b')); return top[id] ? i : Infinity; };
     const ids = [...new Set([...Object.keys(top), ...Object.keys(body)])];
     const list = ids.sort((a, b) => firstAt(a) - firstAt(b) || (body[b] || 0) - (body[a] || 0));
-    const out = { all: list, headline: list.filter(id => top[id]) };
+    const out = { all: list, headline: list.filter(id => top[id]), mentions: body };
     cache.set(s.id, out);
     return out;
   }
   const castOf = s => ownersIn(s).all;
+  /** Is the story about this owner: named in the headline/dek, or one of the three most-mentioned owners. */
+  const isAbout = (s, id) => leadCast(s).includes(id) || castOf(s).slice().sort((a, b) => mentions(s, b) - mentions(s, a)).slice(0, 3).includes(id);
+  /** How many times the story body names this owner. */
+  const mentions = (s, id) => ownersIn(s).mentions[id] || 0;
   /** The 1–4 owners to picture for a story: those in the headline/dek, else the most-mentioned. */
   const leadCast = s => { const o = ownersIn(s); return (o.headline.length ? o.headline : o.all).slice(0, 4); };
   const talent = s => /anita|holly/i.test((s.author || '') + ' ' + s.title) ? 'anita' : /carl|scaries/i.test((s.author || '') + ' ' + s.title) ? 'carl' : null;
@@ -78,7 +82,7 @@
   }
   const faces = (s, n = 4) => `<span class="sk-faces">${leadCast(s).slice(0, n).map(id => avatar(id, 'sm')).join('')}</span>`;
 
-  root.CTE_StoryKit = { esc, href, clean, when, ownersIn: castOf, leadCast, leadArt, byline, lead, faces, sorted, name, avatar };
+  root.CTE_StoryKit = { esc, href, clean, when, ownersIn: castOf, leadCast, mentions, isAbout, leadArt, byline, lead, faces, sorted, name, avatar };
 
   // Newsroom: lead card in the same style, and owner faces on archive cards.
   if (root.document?.body?.dataset.view === 'news' && !root.document.body.dataset.author) {

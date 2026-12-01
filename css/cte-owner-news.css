@@ -9,3 +9,4 @@
 .on-item strong{display:block;font-size:15px;line-height:1.35;font-weight:650;color:var(--g-ink,#f4f1ea);text-transform:none;letter-spacing:0}
 .on-more-btn{margin-top:10px;padding:9px 14px;border:1px solid var(--g-line,#2a2e36);border-radius:10px;background:none;color:var(--g-muted,#aab0ba);font-family:inherit;font-weight:600;font-size:13.5px;cursor:pointer}
 @media(max-width:700px){.on-list,.on-more{grid-template-columns:1fr}}
+.on-note{margin:12px 0 0;font-size:13px;color:var(--g-faint,#8f96a1)}
