@@ -1,3 +1,9 @@
+# CTE Network — Owner pages: In the News (Dec 2026)
+
+- Owner pages list every story that talks about that owner (newest first, headline stories marked "Featured"), above Recent Transactions. The list is read from `news.html`, so new stories appear automatically.
+- League Talk rules published to Firebase on Dec 1 (`book/<season>/talk`, `/reacts`); comments are live.
+- New files: `js/cte-owner-news.js`, `css/cte-owner-news.css`. Service worker cache v47.
+
 # CTE Network — Story pages and Newsroom (Dec 2026)
 
 - **Story pages:** "In this story" owner chips under the byline; recap headings like "Brendan 139.70, Isaiah 138.82 | …" become a score strip with avatars and the winner highlighted; comments sit right under the story; "More from CTE Network" favours stories about the same owners and shows their faces.
