@@ -53,6 +53,36 @@
               }
             }
           }
+        },
+        "talk": {
+          ".read": "auth != null",
+          "$thread": {
+            "$msg": {
+              ".write": "auth != null && ((!data.exists() && newData.child('owner').isString() && (root.child('book').child($season).child('pins').child(newData.child('owner').val()).exists() && root.child('book').child($season).child('links').child(newData.child('owner').val()).child(auth.uid).val() === root.child('book').child($season).child('pins').child(newData.child('owner').val()).val())) || (data.exists() && !newData.exists() && ((root.child('book').child($season).child('pins').child(data.child('owner').val()).exists() && root.child('book').child($season).child('links').child(data.child('owner').val()).child(auth.uid).val() === root.child('book').child($season).child('pins').child(data.child('owner').val()).val()) || (root.child('book').child($season).child('pins').child('brendan').exists() && root.child('book').child($season).child('links').child('brendan').child(auth.uid).val() === root.child('book').child($season).child('pins').child('brendan').val()))))",
+              ".validate": "$thread.matches(/^[a-z0-9-]{1,80}$/) && newData.hasChildren(['owner', 'text', 'at']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 400 && newData.child('at').val() === now",
+              "owner": {
+                ".validate": "newData.isString()"
+              },
+              "text": {
+                ".validate": "newData.isString()"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "reacts": {
+          ".read": "auth != null",
+          "$thread": {
+            "$owner": {
+              ".write": "auth != null && (root.child('book').child($season).child('pins').child($owner).exists() && root.child('book').child($season).child('links').child($owner).child(auth.uid).val() === root.child('book').child($season).child('pins').child($owner).val())",
+              ".validate": "$thread.matches(/^[a-z0-9-]{1,80}$/) && newData.isString() && newData.val().matches(/^(fire|laugh|skull|cap|trash)$/)"
+            }
+          }
         }
       }
     }

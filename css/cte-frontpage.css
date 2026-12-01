@@ -115,3 +115,4 @@ html body[data-view="index"] .n-talent h3{font:800 28px/1.05 var(--cte2-font-san
  html body[data-view="index"] .cte-home-shortcut:nth-child(odd){border-left:1px solid var(--fp-line)!important}
 }
 @media(prefers-reduced-motion:reduce){html body[data-view="index"] .fp-tick-skeleton{animation:none}}
+html body[data-view="index"] .fp-talk{margin:0 0 34px}

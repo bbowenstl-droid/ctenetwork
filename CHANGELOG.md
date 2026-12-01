@@ -1,3 +1,11 @@
+# CTE Network — League Talk (Dec 2026)
+
+- **Comments and reactions on every story** (🔥 😂 💀 🧢 🗑️), a **Trash talk** board in the League Lounge, and a **League talk** feed on Home with the newest comments.
+- Owners post with the **same league code as the Sportsbook**: no new accounts. A linked device can only post as its own owner; the author or the commissioner can delete. 400-character limit, server timestamps.
+- Database rules added under `book/<season>/talk` and `book/<season>/reacts` in `database.rules.json`, with emulator tests in `tests/security/book-talk.test.cjs`. **Until those rules are published in Firebase, every Talk section stays hidden.**
+- The Lounge's old Google sign-in pick'em/polls moved into a collapsed "still in testing" section.
+- New files: `js/cte-talk.js`, `css/cte-talk.css`. Service worker cache bumped to v45.
+
 # CTE Network — Front page refresh (Dec 2026)
 
 - **Scoreboard strip** across the top of Home: all six matchups with owner avatars, live scores (or records before kickoff), status, and next key date on wide screens. Built from the same Sleeper data the page already loads.

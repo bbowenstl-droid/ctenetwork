@@ -2,7 +2,7 @@
   "name": "cte-security-tests",
   "private": true,
   "scripts": {
-    "test": "firebase emulators:exec --config ../../firebase.test.json --only database --project demo-cte-network 'node rules.test.cjs'"
+    "test": "firebase emulators:exec --config ../../firebase.test.json --only database --project demo-cte-network 'node rules.test.cjs && node book-talk.test.cjs'"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
