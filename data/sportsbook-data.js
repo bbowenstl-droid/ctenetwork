@@ -1,13 +1,13 @@
 /** CTE Sportsbook: fictional CTE$ only. Wednesday lines, Friday refresh, Sunday noon Central lock. */
 window.CTE_SPORTSBOOK = {
   "season": 2026,
-  "week": 11,
+  "week": 13,
   "status": "opening",
-  "lockAt": "2026-11-22T12:00:00-06:00",
-  "lockLabel": "Sunday November 22 at noon Central (CST)",
+  "lockAt": "2026-12-06T12:00:00-06:00",
+  "lockLabel": "Sunday December 6 at noon Central (CST)",
   "currency": "CTE$",
-  "updatedAt": "2026-11-17T20:40:00Z",
-  "quoteNote": "Week 11 Tuesday early opening board (Nov. 17). Six pairings verified with Sleeper; spreads and moneylines are fictional CTE editorial estimates, not live Vegas odds or Sleeper projections. Friday line refresh should incorporate Thursday scores and updated lineups. Lock Sunday Nov. 22 at 12:00 p.m. CST. Previously saved quotes are preserved. Carl and Anita's Week 11 Tuesday cards now posted: six selections each, quote-locked to opening prices. Historical bankroll settlement remains unverified; Week 11 editorial cards use explicit 120 CTE$ reserve allocations.",
+  "updatedAt": "2026-12-01T07:22:52.348Z",
+  "quoteNote": "Week 13 early lines, December 1. Spreads use each team’s average score across Weeks 1–12, counting the last four weeks twice. Moneylines use the same weights across all head-to-head score combinations. These CTE$ openers do not adjust for Week 13 byes, injuries or lineup changes. Cards lock Sunday, December 6 at noon Central.",
   "markets": [
     {
       "id": "w5-brendan-brett",
@@ -1671,14 +1671,224 @@ window.CTE_SPORTSBOOK = {
         "carl": "COTTON MONEYLINE. McCaffrey and Henry versus Elijah's running back room is a violation of multiple local ordinances. Cotton may be 6–14, but he should still win this.",
         "holly": "ELIJAH +8.5 — ANITA'S LOCK. Chase can make up a lot of ground by himself. Cotton has the better backs, but he has six wins, not a royal decree."
       }
+    },
+    {
+      "id": "w13-brendan-mike",
+      "week": 13,
+      "sides": [
+        "brendan",
+        "mike"
+      ],
+      "spread": {
+        "brendan": {
+          "line": -24.5,
+          "odds": -110
+        },
+        "mike": {
+          "line": 24.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "brendan": -524,
+        "mike": 524
+      },
+      "openMoneyline": {
+        "brendan": -524,
+        "mike": 524
+      },
+      "lineHistory": [
+        {
+          "label": "Week 13 early opening",
+          "at": "2026-12-01",
+          "fav": "brendan",
+          "points": 24.5
+        }
+      ],
+      "assumptions": "Weighted scoring averages: Brendan 135.8, Mike 111.0. Historical win estimate: 84.0% / 16.0%."
+    },
+    {
+      "id": "w13-jacob-brett",
+      "week": 13,
+      "sides": [
+        "jacob",
+        "brett"
+      ],
+      "spread": {
+        "jacob": {
+          "line": -29.5,
+          "odds": -110
+        },
+        "brett": {
+          "line": 29.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "jacob": -510,
+        "brett": 510
+      },
+      "openMoneyline": {
+        "jacob": -510,
+        "brett": 510
+      },
+      "lineHistory": [
+        {
+          "label": "Week 13 early opening",
+          "at": "2026-12-01",
+          "fav": "jacob",
+          "points": 29.5
+        }
+      ],
+      "assumptions": "Weighted scoring averages: Jacob 159.2, Brett 129.7. Historical win estimate: 83.6% / 16.4%."
+    },
+    {
+      "id": "w13-carter-isaiah",
+      "week": 13,
+      "sides": [
+        "carter",
+        "isaiah"
+      ],
+      "spread": {
+        "carter": {
+          "line": 7.5,
+          "odds": -110
+        },
+        "isaiah": {
+          "line": -7.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "carter": 178,
+        "isaiah": -178
+      },
+      "openMoneyline": {
+        "carter": 178,
+        "isaiah": -178
+      },
+      "lineHistory": [
+        {
+          "label": "Week 13 early opening",
+          "at": "2026-12-01",
+          "fav": "isaiah",
+          "points": 7.5
+        }
+      ],
+      "assumptions": "Weighted scoring averages: Carter 123.2, Isaiah 131.1. Historical win estimate: 35.9% / 64.1%."
+    },
+    {
+      "id": "w13-dan-cotton",
+      "week": 13,
+      "sides": [
+        "dan",
+        "cotton"
+      ],
+      "spread": {
+        "dan": {
+          "line": 1.5,
+          "odds": -110
+        },
+        "cotton": {
+          "line": -1.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "dan": 106,
+        "cotton": -106
+      },
+      "openMoneyline": {
+        "dan": 106,
+        "cotton": -106
+      },
+      "lineHistory": [
+        {
+          "label": "Week 13 early opening",
+          "at": "2026-12-01",
+          "fav": "cotton",
+          "points": 1.5
+        }
+      ],
+      "assumptions": "Weighted scoring averages: Dan 114.8, Cotton 116.6. Historical win estimate: 48.4% / 51.6%."
+    },
+    {
+      "id": "w13-jerry-elijah",
+      "week": 13,
+      "sides": [
+        "jerry",
+        "elijah"
+      ],
+      "spread": {
+        "jerry": {
+          "line": -36.5,
+          "odds": -110
+        },
+        "elijah": {
+          "line": 36.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "jerry": -700,
+        "elijah": 700
+      },
+      "openMoneyline": {
+        "jerry": -700,
+        "elijah": 700
+      },
+      "lineHistory": [
+        {
+          "label": "Week 13 early opening",
+          "at": "2026-12-01",
+          "fav": "jerry",
+          "points": 36.5
+        }
+      ],
+      "assumptions": "Weighted scoring averages: Jerry 141.0, Elijah 104.6. Historical win estimate: 87.5% / 12.5%."
+    },
+    {
+      "id": "w13-jesse-troy",
+      "week": 13,
+      "sides": [
+        "jesse",
+        "troy"
+      ],
+      "spread": {
+        "jesse": {
+          "line": 13.5,
+          "odds": -110
+        },
+        "troy": {
+          "line": -13.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "jesse": 188,
+        "troy": -188
+      },
+      "openMoneyline": {
+        "jesse": 188,
+        "troy": -188
+      },
+      "lineHistory": [
+        {
+          "label": "Week 13 early opening",
+          "at": "2026-12-01",
+          "fav": "troy",
+          "points": 13.5
+        }
+      ],
+      "assumptions": "Weighted scoring averages: Jesse 108.1, Troy 121.9. Historical win estimate: 34.8% / 65.2%."
     }
   ],
   "sources": {
     "open": {
-      "label": "Week 11 early board — November 17, 2026"
+      "label": "Week 13 early board — December 1, 2026"
     },
     "current": {
-      "label": "Week 11 early board — November 17, 2026"
+      "label": "Week 13 early board — December 1, 2026"
     }
   },
   "personalities": {
