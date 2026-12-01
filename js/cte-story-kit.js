@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const owners = () => root.CTE_LEAGUE_DATA?.owners || {};
+  const owners = () => (root.CTE_LEAGUE_DATA||root.window?.CTE_LEAGUE_DATA)?.owners || {};
   const active = id => owners()[id]?.status === 'active';
   const name = id => owners()[id]?.name || id;
   const Teams = () => root.CTE_Teams;
@@ -23,22 +23,43 @@
     if (diff > 1 && diff < 7) return diff + 'd ago';
     return day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
-  /** Owners a story is about: explicit featuredOwners, else active owners named in its headline/dek, in order of mention. */
-  function ownersIn(s) {
-    if (Array.isArray(s.featuredOwners) && s.featuredOwners.length) return s.featuredOwners.filter(active);
-    const text = [s.title, s.subtitle, s.excerpt].join(' '), found = [];
+  /* Who a story is about comes from the story text itself — hand-entered featuredOwners
+   * lists proved unreliable. A first name only counts when it is the owner, not an NFL
+   * player: "Mike" counts, "Mike Evans" and "Jalen Carter" do not. */
+  const STOP = new Set(['The', 'A', 'An', 'And', 'But', 'Or', 'So', 'If', 'When', 'Then', 'Now', 'Even', 'Only', 'Meanwhile', 'Yes', 'No', 'Week', 'Dad', 'Mom', 'Grandpa', 'Brother', 'Uncle', 'Son', 'CTE', 'Carl', 'Anita', 'Sorry', 'Congrats', 'Ask', 'Meet', 'Tell', 'Thanks', 'Somehow', 'Still', 'Also', 'While', 'After', 'Before', 'Until', 'Because', 'Sure', 'Look', 'Welcome', 'Poor', 'Hey', 'Oh', 'Well', 'Why', 'How', 'What', 'Who', 'Where', 'Not', 'For', 'With', 'Against', 'Versus', 'From', 'To', 'At', 'On', 'In', 'Of', 'By', 'As', 'That', 'This']);
+  const plain = html => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
+  const cache = new Map();
+  function counts(text) {
+    const out = {};
     for (const [id, o] of Object.entries(owners())) {
       if (!active(id) || !o.name) continue;
-      const at = text.search(new RegExp('\\b' + o.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'));
-      if (at >= 0) found.push([at, id]);
+      const re = new RegExp('(?:([A-Z][a-zA-Z.\'’-]*)\\s+)?\\b' + o.name + '\\b(?![\\s\\u00a0]+[A-Z][a-z])', 'g');
+      let n = 0, m;
+      while ((m = re.exec(text))) { if (m[1] && !STOP.has(m[1]) && !/[.!?:]$/.test(m[1])) continue; n++; }
+      if (n) out[id] = n;
     }
-    return found.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    return out;
   }
+  /** Every active owner the story actually talks about, most central first. */
+  function ownersIn(s) {
+    if (cache.has(s.id)) return cache.get(s.id);
+    const head = [s.title, s.subtitle, s.excerpt].join(' ');
+    const body = counts(plain(s.body)), top = counts(head.replace(/\b([A-Z]{2,})\b/g, w => w[0] + w.slice(1).toLowerCase()));
+    const firstAt = id => { const i = head.toLowerCase().search(new RegExp('\\b' + name(id).toLowerCase() + '\\b')); return top[id] ? i : Infinity; };
+    const ids = [...new Set([...Object.keys(top), ...Object.keys(body)])];
+    const list = ids.sort((a, b) => firstAt(a) - firstAt(b) || (body[b] || 0) - (body[a] || 0));
+    const out = { all: list, headline: list.filter(id => top[id]) };
+    cache.set(s.id, out);
+    return out;
+  }
+  const castOf = s => ownersIn(s).all;
+  /** The 1–4 owners to picture for a story: those in the headline/dek, else the most-mentioned. */
+  const leadCast = s => { const o = ownersIn(s); return (o.headline.length ? o.headline : o.all).slice(0, 4); };
   const talent = s => /anita|holly/i.test((s.author || '') + ' ' + s.title) ? 'anita' : /carl|scaries/i.test((s.author || '') + ' ' + s.title) ? 'carl' : null;
   const talentImg = { carl: 'concussion-carl.webp', anita: 'anita-headcheck.webp' };
 
   function leadArt(s) {
-    const t = talent(s), cast = ownersIn(s).slice(0, 4);
+    const t = talent(s), cast = leadCast(s);
     if (t) return `<div class="fp-art fp-art--talent is-${t}"><img src="${talentImg[t]}" alt="" fetchpriority="high"></div>`;
     if (cast.length >= 2) {
       const pair = cast.length < 4 ? cast.slice(0, 2) : cast;
@@ -55,9 +76,9 @@
   function lead(s, level = 'h2', headingId = '') {
     return `<a class="fp-lead-link" href="${href(s)}">${leadArt(s)}<div class="fp-lead-copy"><span class="fp-kicker">${esc(s.category)}</span><${level}${headingId ? ` id="${headingId}"` : ''}>${esc(clean(s.title))}</${level}><p>${esc(s.subtitle || s.excerpt)}</p>${byline(s)}</div></a>`;
   }
-  const faces = (s, n = 4) => `<span class="sk-faces">${ownersIn(s).slice(0, n).map(id => avatar(id, 'sm')).join('')}</span>`;
+  const faces = (s, n = 4) => `<span class="sk-faces">${leadCast(s).slice(0, n).map(id => avatar(id, 'sm')).join('')}</span>`;
 
-  root.CTE_StoryKit = { esc, href, clean, when, ownersIn, leadArt, byline, lead, faces, sorted, name, avatar };
+  root.CTE_StoryKit = { esc, href, clean, when, ownersIn: castOf, leadCast, leadArt, byline, lead, faces, sorted, name, avatar };
 
   // Newsroom: lead card in the same style, and owner faces on archive cards.
   if (root.document?.body?.dataset.view === 'news' && !root.document.body.dataset.author) {
@@ -71,7 +92,7 @@
           card.dataset.faces = '1';
           const id = new URL(card.getAttribute('href'), location.href).searchParams.get('id'), st = byId[id];
           const foot = card.querySelector('.n-news-card-bottom');
-          if (st && foot && ownersIn(st).length) foot.insertAdjacentHTML('afterbegin', faces(st));
+          if (st && foot && leadCast(st).length) foot.insertAdjacentHTML('afterbegin', faces(st));
         }
       };
       decorate(); new MutationObserver(decorate).observe(grid, { childList: true });

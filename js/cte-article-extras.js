@@ -3,6 +3,7 @@
  * - Recap headings written as "Brendan 139.70, Isaiah 138.82 | Headline" become a score strip.
  * - Comments sit right under the story; "More from CTE Network" follows, favouring stories
  *   about the same owners.
+ * Owners come from the story text (CTE_StoryKit), not hand-entered lists.
  * Pure presentation: no data is fetched and no numbers are changed.
  */
 (function () {
@@ -20,6 +21,7 @@
   const profile = oid => 'team.html?owner=' + encodeURIComponent(oid);
 
   const ownersIn = s => window.CTE_StoryKit ? CTE_StoryKit.ownersIn(s) : [];
+  const leadCast = s => window.CTE_StoryKit ? CTE_StoryKit.leadCast(s) : [];
 
   // 1. Owners in this story
   const cast = ownersIn(story);
@@ -27,7 +29,11 @@
   if (header && cast.length) {
     const row = document.createElement('nav');
     row.className = 'ax-cast'; row.setAttribute('aria-label', 'Owners in this story');
-    row.innerHTML = '<span>In this story</span>' + cast.map(oid => '<a href="' + profile(oid) + '">' + avatar(oid, 'sm') + esc(owners[oid].name) + '</a>').join('');
+    const chip = oid => '<a href="' + profile(oid) + '">' + avatar(oid, 'sm') + esc(owners[oid].name) + '</a>';
+    const SHOW = 6, more = cast.length - SHOW;
+    row.innerHTML = '<span>In this story</span>' + cast.slice(0, SHOW).map(chip).join('') +
+      (more > 0 ? '<span class="ax-more" hidden>' + cast.slice(SHOW).map(chip).join('') + '</span><button type="button" class="ax-more-btn" aria-expanded="false">+' + more + ' more</button>' : '');
+    row.querySelector('.ax-more-btn')?.addEventListener('click', e => { row.querySelector('.ax-more').hidden = false; e.currentTarget.remove(); });
     header.append(row);
   }
 
@@ -47,13 +53,13 @@
   if (talk) article.after(talk);
   const rel = document.querySelector('.n-related');
   if (rel) {
-    const set = new Set(cast);
+    const set = new Set(leadCast(story));
     const pick = stories.filter(s => s.id !== story.id)
-      .map(s => ({ s, shared: ownersIn(s).filter(o => set.has(o)).length }))
+      .map(s => ({ s, shared: leadCast(s).filter(o => set.has(o)).length }))
       .sort((x, y) => y.shared - x.shared || y.s.date.localeCompare(x.s.date)).slice(0, 4).map(x => x.s);
     const date = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     rel.innerHTML = '<div class="n-section-head"><h2 id="relatedHeading">More from CTE Network</h2><a href="news.html">All stories</a></div><div class="n-related-grid ax-related">' +
-      pick.map(s => '<a href="article.html?id=' + encodeURIComponent(s.id) + '"><span class="ax-rel-meta">' + esc(s.category) + ' · ' + esc(date(s.date)) + '</span><strong>' + esc(s.title) + '</strong><span class="ax-rel-faces">' + ownersIn(s).slice(0, 4).map(o => avatar(o, 'sm')).join('') + '</span></a>').join('') + '</div>';
+      pick.map(s => '<a href="article.html?id=' + encodeURIComponent(s.id) + '"><span class="ax-rel-meta">' + esc(s.category) + ' · ' + esc(date(s.date)) + '</span><strong>' + esc(s.title) + '</strong><span class="ax-rel-faces">' + leadCast(s).map(o => avatar(o, 'sm')).join('') + '</span></a>').join('') + '</div>';
     (talk || article).after(rel);
   }
 })();

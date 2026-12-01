@@ -23,3 +23,5 @@
 .n-related #relatedHeading{font:750 21px/1.2 var(--cte2-font-sans,"Geist",sans-serif)!important;letter-spacing:-.012em!important;text-transform:none!important}
 .n-related .n-section-head::after,.n-related #relatedHeading::after{display:none!important}
 .n-related .n-section-head a{font-size:13.5px;font-weight:650;color:var(--g-gold,#e6b84a);text-decoration:none}
+.ax-more{display:contents}.ax-more[hidden]{display:none}
+.ax-more-btn{padding:6px 12px;border:1px dashed var(--g-line-strong,#3a3f49);border-radius:999px;background:none;color:var(--g-muted,#aab0ba);font-family:inherit;font-weight:600;font-size:13px;line-height:1;cursor:pointer}
