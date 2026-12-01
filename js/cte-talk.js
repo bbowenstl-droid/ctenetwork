@@ -101,11 +101,11 @@
   function linkForm(onLinked) {
     const wrap = document.createElement('form');
     wrap.className = 'tk-link';
-    wrap.innerHTML = '<p><strong>Join the conversation.</strong> Use the same league code you use for the Sportsbook.</p>' +
+    wrap.innerHTML = '<p><strong>Join the conversation.</strong> Pick your name and enter your league code (the same one as the Sportsbook). You only do this once on this phone.</p>' +
       '<div class="tk-link-row"><label class="tk-sr" for="tkOwner">Owner</label><select id="tkOwner" required><option value="">Who are you?</option>' +
       activeOwners().map(([id, n]) => '<option value="' + esc(id) + '">' + esc(n) + '</option>').join('') + '</select>' +
-      '<label class="tk-sr" for="tkCode">League code</label><input id="tkCode" autocomplete="off" autocapitalize="characters" placeholder="League code" maxlength="9" required>' +
-      '<button type="submit">Link</button></div><p class="tk-note" role="status"></p>';
+      '<label class="tk-sr" for="tkCode">League code</label><input id="tkCode" autocomplete="off" autocapitalize="characters" placeholder="Code, e.g. ABC-123" maxlength="9" required>' +
+      '<button type="submit">Join</button></div><p class="tk-note" role="status"></p>';
     wrap.onsubmit = async e => {
       e.preventDefault();
       const note = wrap.querySelector('.tk-note'), owner = wrap.querySelector('#tkOwner').value, code = wrap.querySelector('#tkCode').value;
@@ -127,19 +127,24 @@
     if (!host || !Talk.validThread(thread)) return;
     host.hidden = true;
     host.classList.add('tk');
-    host.innerHTML = '<div class="tk-head"><h2>' + esc(opts.title || 'Comments') + ' <span class="tk-count"></span></h2>' + (opts.sub ? '<p>' + esc(opts.sub) + '</p>' : '') + '</div>' +
-      '<div class="tk-reacts" role="group" aria-label="Reactions"></div><ol class="tk-list"></ol><div class="tk-compose"></div>';
+    const board = opts.layout === 'board';
+    if (board) host.classList.add('tk--board');
+    const head = '<div class="tk-head"><h2>' + esc(opts.title || 'Comments') + ' <span class="tk-count"></span></h2>' + (opts.sub ? '<p>' + esc(opts.sub) + '</p>' : '') + '</div>';
+    // Board (League Lounge): post box first, newest posts first, no page-level reactions.
+    host.innerHTML = board ? head + '<div class="tk-compose"></div><ol class="tk-list"></ol><div class="tk-reacts" hidden></div>'
+      : head + '<div class="tk-reacts" role="group" aria-label="Reactions"></div><ol class="tk-list"></ol><div class="tk-compose"></div>';
     const list = host.querySelector('.tk-list'), count = host.querySelector('.tk-count'), reactsEl = host.querySelector('.tk-reacts'), compose = host.querySelector('.tk-compose');
     let me = linked(), msgs = [], reacts = {};
 
     function drawReacts() {
+      if (board) return;
       const tally = {}; for (const v of Object.values(reacts)) tally[v] = (tally[v] || 0) + 1;
       reactsEl.innerHTML = REACTS.map(([k, e, label]) => '<button type="button" data-react="' + k + '" aria-pressed="' + (me && reacts[me] === k) + '" aria-label="' + label + ' (' + (tally[k] || 0) + ')"' + (me ? '' : ' disabled') + '><span aria-hidden="true">' + e + '</span><b>' + (tally[k] || '') + '</b></button>').join('') +
         (me ? '' : '<span class="tk-react-hint">Link your team to react</span>');
     }
     function drawList() {
       count.textContent = msgs.length ? String(msgs.length) : '';
-      list.innerHTML = msgs.length ? msgs.map(x => '<li class="tk-msg">' + avatar(x.owner) + '<div><p class="tk-meta"><strong>' + esc(ownerName(x.owner)) + '</strong><span>' + esc(ago(x.at)) + '</span>' +
+      list.innerHTML = msgs.length ? (board ? [...msgs].reverse() : msgs).map(x => '<li class="tk-msg">' + avatar(x.owner) + '<div><p class="tk-meta"><strong>' + esc(ownerName(x.owner)) + '</strong><span>' + esc(ago(x.at)) + '</span>' +
         (me && (me === x.owner || me === 'brendan') ? '<button type="button" class="tk-del" data-del="' + esc(x.key) + '">Delete</button>' : '') + '</p><p class="tk-text">' + esc(x.text) + '</p></div></li>').join('')
         : '<li class="tk-empty">' + esc(opts.empty || 'No comments yet. Get the first word in.') + '</li>';
     }
@@ -148,7 +153,7 @@
       if (!me) { compose.append(linkForm(id => { me = id; drawCompose(); drawReacts(); drawList(); })); return; }
       const f = document.createElement('form');
       f.className = 'tk-form';
-      f.innerHTML = '<label class="tk-sr" for="tkText-' + esc(thread) + '">Your comment</label><textarea id="tkText-' + esc(thread) + '" rows="2" maxlength="' + MAX + '" placeholder="Say it with your chest, ' + esc(ownerName(me)) + '…"></textarea>' +
+      f.innerHTML = '<label class="tk-sr" for="tkText-' + esc(thread) + '">Your comment</label><textarea id="tkText-' + esc(thread) + '" rows="2" maxlength="' + MAX + '" placeholder="' + (board ? 'Talk your talk, ' : 'Say it with your chest, ') + esc(ownerName(me)) + '…"></textarea>' +
         '<div class="tk-form-row"><span class="tk-as">Posting as ' + esc(ownerName(me)) + ' · <button type="button" class="tk-unlink">Not you?</button></span><span class="tk-left"></span><button type="submit">Post</button></div><p class="tk-note" role="status"></p>';
       const ta = f.querySelector('textarea'), left = f.querySelector('.tk-left'), note = f.querySelector('.tk-note');
       ta.oninput = () => { left.textContent = ta.value.length > MAX - 60 ? (MAX - ta.value.length) + ' left' : ''; };
@@ -169,7 +174,7 @@
     });
 
     Talk.watch(thread, data => { msgs = data; drawList(); host.hidden = false; }, () => { host.hidden = true; }).catch(() => { host.hidden = true; });
-    Talk.watchReacts(thread, data => { reacts = data; drawReacts(); }, () => {}).catch(() => {});
+    if (!board) Talk.watchReacts(thread, data => { reacts = data; drawReacts(); }, () => {}).catch(() => {});
     drawReacts(); drawCompose();
     setInterval(drawList, 60000); // keep "5m ago" fresh
   }
@@ -194,7 +199,7 @@
 
   // Auto-mount: any element with data-talk-thread (or the article page's #talk).
   function auto() {
-    for (const el of document.querySelectorAll('[data-talk-thread]')) mount(el, { thread: el.dataset.talkThread, title: el.dataset.talkTitle, sub: el.dataset.talkSub, empty: el.dataset.talkEmpty });
+    for (const el of document.querySelectorAll('[data-talk-thread]')) mount(el, { thread: el.dataset.talkThread, title: el.dataset.talkTitle, sub: el.dataset.talkSub, empty: el.dataset.talkEmpty, layout: el.dataset.talkLayout });
     const art = document.getElementById('talk');
     if (art && !art.dataset.talkThread) {
       const id = new URLSearchParams(location.search).get('id');

@@ -1,3 +1,10 @@
+# CTE Network — League Lounge cleanup + Lounge tab (Dec 2026)
+
+- **League Lounge:** plain header, post box on top, newest posts first. Removed the old Google sign-in pick'em/polls section, so the league code is the only sign-in.
+- **Sign-in copy:** "Pick your name and enter your league code… You only do this once on this phone." Button reads "Join".
+- **Lounge tab** in the main navigation (phone bottom bar now has six tabs).
+- "Not you?" and "Delete" are styled as small text links. Service worker cache v50.
+
 # CTE Network — Owner pages: In the News (Dec 2026)
 
 - Owner pages list the stories about that owner (named in the headline, or one of the three most-mentioned owners), newest first, plus a count of other stories that mention them. Shown above Recent Transactions. The list is read from `news.html`, so new stories appear automatically.

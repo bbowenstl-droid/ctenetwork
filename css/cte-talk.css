@@ -51,5 +51,17 @@
 .tk-feed-meta strong{color:var(--g-ink,#f4f1ea);font-weight:650}
 .tk-feed-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4;color:var(--g-ink,#f4f1ea)}
 .tk-feed .tk-empty{padding:14px 16px;border:0}
-.tk-legacy{max-width:760px;margin:28px auto 0;color:var(--g-muted,#aab0ba);font-size:14px}
-.tk-legacy summary{cursor:pointer;padding:10px 0}
+
+/* League Lounge board */
+.tk--board .tk-compose{margin:12px 0 4px;padding:0;border:0}
+.tk--board .tk-list{margin-top:10px}
+.tk--board .tk-form textarea{min-height:76px}
+.lg-head{max-width:760px;margin:0 auto}
+html body .cte-explore .lg-head h1{margin:0;font-family:var(--cte2-font-sans,"Geist",-apple-system,sans-serif)!important;font-weight:800!important;font-size:clamp(28px,4vw,40px)!important;line-height:1.1!important;letter-spacing:-.025em!important;text-transform:none!important}
+.lg-head p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--g-muted,#aab0ba)}
+.lg-loading{max-width:760px;margin:22px auto 0;font-size:14px;color:var(--g-faint,#8f96a1)}
+.lg-loading[hidden]{display:none}
+@media(max-width:640px){.lg-head p{font-size:14.5px}.tk--board{margin-top:16px}}
+/* Text-style buttons inside Talk (override the site's global button look) */
+html body .tk .tk-unlink,html body .tk .tk-del{min-height:0!important;width:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--tk-muted)!important;font:inherit!important;font-size:12.5px!important;text-decoration:underline!important;text-underline-offset:2px}
+html body .tk .tk-del{margin-left:auto;font-size:12px!important;color:var(--tk-faint)!important}
