@@ -11,58 +11,17 @@
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const UI = window.CTE_UI, Teams = window.CTE_Teams, LD = window.CTE_LEAGUE_DATA;
-  const stories = [...(window.CTE_NEWS || [])].sort((a, b) => b.date.localeCompare(a.date));
-  const href = s => s.id === '2026-state-of-the-union' ? 'state-of-union.html' : 'article.html?id=' + encodeURIComponent(s.id);
-  const clean = t => String(t || '').replace(/^ANITA ON THE SIDELINE:\s*/i, '').replace(/^CARL'S RECEIPTS:\s*/i, '');
+  const K = window.CTE_StoryKit;
+  const stories = K ? K.sorted() : [];
   const pts = n => Number(n || 0).toFixed(2);
   const name = id => UI ? UI.owner(id).name : id;
   const avatar = (id, size) => Teams ? Teams.avatar(id, size ? { size } : {}) : '<span class="g-avatar" aria-hidden="true"></span>';
-  const active = id => !UI?.isActiveOwner || UI.isActiveOwner(id);
 
-  function when(d) {
-    const day = new Date(d + 'T12:00:00'), now = new Date(); now.setHours(12, 0, 0, 0);
-    const diff = Math.round((now - day) / 864e5);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Yesterday';
-    if (diff > 1 && diff < 7) return diff + 'd ago';
-    return day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  }
-  /** Owners a story is about: explicit featuredOwners, else active owners named in its headline/dek, in order. */
-  function ownersIn(s) {
-    if (Array.isArray(s.featuredOwners) && s.featuredOwners.length) return s.featuredOwners.filter(active);
-    const text = [s.title, s.subtitle, s.excerpt].join(' '), found = [];
-    for (const [id, o] of Object.entries(LD?.owners || {})) {
-      if (!active(id) || !o.name) continue;
-      const at = text.search(new RegExp('\\b' + o.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'));
-      if (at >= 0) found.push([at, id]);
-    }
-    return found.sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  }
-  const talent = s => /anita|holly/i.test((s.author || '') + ' ' + s.title) ? 'anita' : /carl|scaries/i.test((s.author || '') + ' ' + s.title) ? 'carl' : null;
-  const talentImg = { carl: 'concussion-carl.webp', anita: 'anita-headcheck.webp' };
-
-  function leadArt(s) {
-    const t = talent(s), owners = ownersIn(s).slice(0, 4);
-    if (t) return `<div class="fp-art fp-art--talent is-${t}"><img src="${talentImg[t]}" alt="" fetchpriority="high"></div>`;
-    if (owners.length >= 2) {
-      const color = id => Teams ? Teams.color(id) : '#f0b93a';
-      const pair = owners.length === 2 || owners.length === 3 ? owners.slice(0, 2) : owners;
-      return `<div class="fp-art fp-art--owners n-${pair.length}" style="--a:${color(pair[0])};--b:${color(pair[1])}">${pair.map(id => `<figure>${avatar(id, 'xl')}<figcaption>${esc(name(id))}</figcaption></figure>`).join(pair.length === 2 ? '<span class="fp-vs">vs</span>' : '')}</div>`;
-    }
-    if (owners.length === 1) return `<div class="fp-art fp-art--owners n-1" style="--a:${Teams ? Teams.color(owners[0]) : '#f0b93a'};--b:#0c0e11"><figure>${avatar(owners[0], 'xl')}<figcaption>${esc(name(owners[0]))}</figcaption></figure></div>`;
-    return '<div class="fp-art fp-art--crest"><img src="cte-league-logo.webp" alt="" fetchpriority="high"></div>';
-  }
-  function byline(s) {
-    const t = talent(s);
-    const face = t ? `<img src="${talentImg[t]}" alt="">` : '<img src="cte-mark.webp" alt="">';
-    return `<span class="fp-byline"><span class="fp-byline-face">${face}</span><span><strong>${esc(s.author || 'CTE Network')}</strong><small>${esc(when(s.date))}</small></span></span>`;
-  }
   function renderFront() {
     const lead = $('homeLead'), list = $('homeStories');
-    if (!lead || !stories.length) return;
-    const s = stories[0];
-    lead.innerHTML = `<a class="fp-lead-link" href="${href(s)}">${leadArt(s)}<div class="fp-lead-copy"><span class="fp-kicker">${esc(s.category)}</span><h1 id="cteHomeTitle">${esc(clean(s.title))}</h1><p>${esc(s.subtitle || s.excerpt)}</p>${byline(s)}</div></a>`;
-    if (list) list.innerHTML = stories.slice(1, 7).map(x => `<li><a href="${href(x)}"><span class="fp-hl-meta">${esc(x.category)} · ${esc(when(x.date))}</span><strong>${esc(clean(x.title))}</strong></a></li>`).join('');
+    if (!K || !lead || !stories.length) return;
+    lead.innerHTML = K.lead(stories[0], 'h1', 'cteHomeTitle');
+    if (list) list.innerHTML = stories.slice(1, 7).map(x => `<li><a href="${K.href(x)}"><span class="fp-hl-meta">${esc(x.category)} · ${esc(K.when(x.date))}</span><strong>${esc(K.clean(x.title))}</strong></a></li>`).join('');
   }
 
   /* ---------- Sleeper-backed pieces ---------- */

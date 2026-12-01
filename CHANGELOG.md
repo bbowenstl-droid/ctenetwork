@@ -1,3 +1,9 @@
+# CTE Network — Story pages and Newsroom (Dec 2026)
+
+- **Story pages:** "In this story" owner chips under the byline; recap headings like "Brendan 139.70, Isaiah 138.82 | …" become a score strip with avatars and the winner highlighted; comments sit right under the story; "More from CTE Network" favours stories about the same owners and shows their faces.
+- **Newsroom:** plain "Newsroom" heading instead of the slogan hero; lead story uses the same owner-avatar art as Home; owner faces on every story card.
+- Shared helpers moved to `js/cte-story-kit.js` (Home, Newsroom, stories). New `js/cte-article-extras.js` + `css/cte-article-extras.css`. Service worker cache v46.
+
 # CTE Network — League Talk (Dec 2026)
 
 - **Comments and reactions on every story** (🔥 😂 💀 🧢 🗑️), a **Trash talk** board in the League Lounge, and a **League talk** feed on Home with the newest comments.
