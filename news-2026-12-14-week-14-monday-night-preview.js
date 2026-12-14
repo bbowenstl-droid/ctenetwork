@@ -11,59 +11,227 @@ window.CTE_NEWS.unshift({
   "excerpt": "Seven points from Cam Little clinch a spot for Carter. Here’s how Troy can beat Brendan and still miss the playoffs, plus all three likely first-round draws."
 });
 
-if (typeof customElements !== 'undefined' && !customElements.get('cte-odds14')) customElements.define('cte-odds14',class extends HTMLElement{
-connectedCallback(){
-if(this.shadowRoot)return;
-const root=this.attachShadow({mode:'open'}), q=s=>root.querySelector(s);
-const names='Jacob Jerry Brendan Isaiah Brett Carter Troy Mike Dan Jesse Elijah Cotton'.split(' ');
-const draws=[[108,5,4],[34,4,6],[2,4,5]];
-const pct=n=>n===144?'100%':n?(100*n/144).toFixed(1)+'%':'0%';
-const rows=names.map((name,i)=>{
-const seeds=Array(6).fill(0);
-for(const [n,a,b] of draws){let s=[0,1,2,3,a,b].indexOf(i);if(s>=0)seeds[s]+=n}
-return [name,seeds.reduce((a,b)=>a+b),...seeds]
-});
-root.innerHTML=`<style>
-:host{display:block;margin:24px 0;container-type:inline-size;color:#f5f8ff;font:15px/1.45 system-ui;text-align:left;letter-spacing:normal}
-*{box-sizing:border-box}section{background:linear-gradient(135deg,#132e59,#081527 52%);border-radius:18px;padding:clamp(12px,3cqw,26px);font-variant-numeric:tabular-nums}
-small,label{color:#bcd0ea;font-size:12px}header{font:bold 11px monospace;letter-spacing:1.4px;color:#63efcc}h2{font:bold clamp(24px,6cqw,36px)/1.1 system-ui;letter-spacing:-1px;margin:8px 0 17px}
-.flex{display:flex;align-items:center;justify-content:space-between;gap:6px}.stripe{display:flex;height:10px;border-radius:8px;overflow:hidden;margin:8px 0 16px}i{background:#56edc6}i+i{background:#ffbd62}
-button,select{font:600 14px system-ui;color:inherit;background:#183051;border:1px solid #405980;padding:9px;border-radius:8px;cursor:pointer}button[aria-pressed=true]{background:#dbeaff;color:#081527}nav{display:flex;gap:6px;margin:16px 0}nav button{flex:1}
-table{width:100%;font-size:clamp(10px,2.35cqw,14px);border-spacing:2px;table-layout:fixed}th,td{text-align:center;padding:6px 0;border-radius:4px}th:first-child{text-align:left;width:18%}td:nth-child(2),th:nth-child(2){width:14%;font-weight:800;color:#67f3d0}thead{color:#bdcee6}tbody tr{cursor:pointer}tr[aria-current=true] th{color:#ffbd62}th button{padding:0;background:none;border:0;font:inherit;width:100%;text-align:left}
-aside{background:#152c48;padding:13px;border-radius:10px;margin:12px 0}strong{color:#62edce}input{width:100%;accent-color:#62edce}label{display:block;margin:13px 0}output{color:white;font-weight:bold;font-size:15px}summary{cursor:pointer}details{font-size:12px;color:#bdd0e7;margin-top:14px}p{margin:6px 0}
-@container(max-width:440px){table{font-size:10px;border-spacing:1px}td:nth-child(2),th:nth-child(2){width:15%}section{padding:10px}th:first-child{width:17%}td{letter-spacing:-.4px}}
-</style><section><header>CHANNEL 67 / WEEK 14 • DEC 14</header><h2>One spot left</h2>
-<div class="flex"><strong>Carter 76.4%</strong><b style="color:#ffbd62">23.6% Troy</b></div>
-<div class="stripe"><i style="width:76.39%"></i><i style="flex:1"></i></div>
-<small>Monday morning • 144 historical combinations • Five points for Pittsburgh D/ST</small>
-<nav><button aria-pressed="true">Seed odds</button><button aria-pressed="false">Try scores</button></nav>
-<div id="odds"><small>Pick a team to see its Week 15 opponents. Blank cells mean 0%.</small>
-<table><thead><tr>${['Team','In','#1','#2','#3','#4','#5','#6'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.map(([name,...nums])=>'<tr><th><button>'+name+'</button></th>'+nums.map((n,j)=>'<td style="background:rgba(49,142,250,'+(j&&n?.15+.58*n/144:.04)+')">'+(n||!j?pct(n):'')+'</td>').join('')+'</tr>').join('')}</tbody></table>
-<aside aria-live="polite"></aside>
-<small>Seeds 1 and 2 get byes. No. 3 plays No. 6 and No. 4 plays No. 5.</small></div>
-<div id="sim" hidden><div class="flex"><small>Choose a finish or drag the sliders.</small><button id="reset">Reset</button></div>
-<nav><button>Warren 5</button><button>Warren 6</button></nav>
-${['Jaylen Warren · Troy','Cam Little · Carter','Pittsburgh D/ST · Mike'].map((x,i)=>'<label><div class="flex">'+x+'<output></output></div><input type="range" aria-label="'+x+'" min="'+[0,0,-10][i]+'" max="'+[45,25,30][i]+'" step="'+[.1,1,1][i]+'"></label>').join('')}
-<aside aria-live="polite"></aside><small>One hypothetical finish. The percentages above stay at the morning forecast. Elijah and Cotton stay below the cut.</small></div>
-<details><summary>How we calculated the odds</summary><p>Each of Warren’s 12 prior starts is paired with each of Little’s 12, weighted equally. Pittsburgh scores five, and the other games finish as projected. The first four seeds hold throughout. Brett wins twice and wins a 15–13 tiebreak with Carter on season points.</p><p>These are historical frequencies. Same-game effects, ties and corrections are excluded. With Pittsburgh at zero, Troy qualifies in 24 of 144 (16.7%).</p></details></section>`;
-const trs=[...root.querySelectorAll('tbody tr')];
-function pick(i){
-trs.forEach((tr,j)=>tr.setAttribute('aria-current',i===j));
-let games={};
-for(const [n,a,b] of draws){const opp=({2:b,3:a,[a]:3,[b]:2})[i];if(opp!=null)games[names[opp]]=(games[names[opp]]||0)+n}
-q('#odds aside').innerHTML='<b>'+names[i]+' · Week 15</b>'+(i<2?'<p>First-round bye · 100%</p>':Object.entries(games).map(([x,n])=>'<p class="flex">vs. '+x+'<strong>'+pct(n)+'</strong></p>').join('')+(rows[i][1]<144?'<p class="flex">Miss playoffs <b>'+pct(144-rows[i][1])+'</b></p>':''))
+// This pre-kickoff snapshot belongs only to the Week 14 story.
+if (typeof customElements !== 'undefined' && !customElements.get('cte-odds14')) {
+  customElements.define('cte-odds14', class extends HTMLElement {
+    connectedCallback() {
+      if (this.shadowRoot) return;
+      const root = this.attachShadow({mode:'open'});
+      const get = id => root.getElementById(id);
+      const names = ['Jacob','Jerry','Brendan','Isaiah','Brett','Carter','Troy','Mike','Dan','Jesse','Elijah','Cotton'];
+      const base = [13094,14778,12738,11844,17168,12432,12464,12906,14646,8698,8890,6920];
+      const warren = [1030,970,2060,1560,3680,980,1670,2130,910,490,560,1170];
+      const little = [12,7,4,14,8,10,6,17,19,13,15,2];
+      const money = v => (v/100).toFixed(2);
+      // Scores in hundredths and wins in half-wins keep the median exact.
+      // The four division seeds and Brett's sweep hold throughout the input ranges.
+      function finish(w,l,d,e,c) {
+        const score = base.slice();
+        [6,5,7,10,11].forEach((i,k)=>score[i]+=[w,l,d,e,c][k]);
+        const order = names.map((_,i)=>i).sort((a,b)=>score[b]-score[a]);
+        const mid = score[order[5]] + score[order[6]];
+        const win = (a,b)=>1+Math.sign(a-b);
+        const wins = [24,22,18,17,13,14,12]; // Only the wild cards enter the sort.
+        const pf = [0,0,0,0,168806,157064,161240];
+        for (const i of [4,5,6]) {
+          wins[i] = 2*wins[i]+win(score[i],score[[9,0,2][i-4]])+win(2*score[i],mid);
+          pf[i] += score[i];
+        }
+        const [five,six,out] = [4,5,6].sort((a,b)=>wins[b]-wins[a]||pf[b]-pf[a]);
+        return {score,order,mid,five,six,out,wins};
+      }
+      const runs = warren.flatMap(w=>little.map(l=>finish(w,l*100,500,1500,3500)));
+      const total = runs.length;
+      const pct = n => (100*n/total).toFixed(n && n!==total ? 1 : 0)+'%';
+      const count = fn => runs.filter(fn).length;
+      const draws = [[5,4],[4,6],[4,5]].map(([a,b])=>[a,b,count(r=>r.five===a && r.six===b)]);
+      const inCount = i => count(r=>r.out!==i);
+      const fields = [
+        ['Jaylen Warren','Troy',-2,45,.1,12],['Cam Little','Carter',-2,25,1,7],
+        ['Pittsburgh D/ST','Mike',-4,35,1,5],['Metcalf + Jaguars D/ST','Elijah',-4,65,1,15],
+        ['Lawrence + Meyers + Freiermuth','Cotton',-4,90,1,35]
+      ];
+      const slider = ([name,owner,min,max,step,value],i) =>
+        `<label for="s${i}"><span>${name} <small>· ${owner}</small></span><output id="o${i}" for="s${i}"></output></label>
+        <input id="s${i}" type="range" aria-label="${name} points for ${owner}" min="${min}" max="${max}" step="${step}" value="${value}">`;
+      const match = (seed,a,b) => `<div class="game"><span><em>${seed}</em>${names[a]}</span><small>vs</small><span><em>${9-seed}</em>${names[b]}</span></div>`;
+      const games = (a,b) => match(3,2,b)+match(4,3,a);
+      const owner = i => `<button class="owner" data-owner="${i}" aria-pressed="false">${names[i]} <span aria-hidden="true">›</span></button>`;
+      const bar = n => `<div class="track"><i style="width:${100*n/total}%"></i></div>`;
+      const cell = n => `<td>${pct(n)}${bar(n)}</td>`;
+      root.innerHTML = `<style>
+:host{display:block;container-type:inline-size;margin:30px 0;color-scheme:dark;text-align:left;letter-spacing:normal;text-transform:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+section{--gold:#ffcf64;--ice:#75d8f8;--dim:#adbccf;--line:#2a384b;--pad:clamp(14px,3.7cqw,30px);background:#0e1724;color:#f6f8fb;border-radius:18px;border:1px solid #33435a;overflow:hidden;isolation:isolate;font:500 15px/1.4 Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:radial-gradient(ellipse at 100% 70%,#18446466,transparent 70%),linear-gradient(115deg,#172337,#0b1525);position:relative;padding:20px var(--pad) 18px}
+header:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(119deg,transparent 0 11px,#6992bc55 11px 12px);mask-image:linear-gradient(90deg,transparent 40%,black)}
+.row,header .row,label,.game,nav,.presets,.opp,.split{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header>*{position:relative}
+small,p,details{color:var(--dim);font-size:13px}
+.brand,.eyebrow,th,summary,footer{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800}
+.brand{display:flex;align-items:center;gap:9px;color:#e7edf7}
+.brand b{display:inline-block;transform:skew(-11deg);font:1000 italic 20px/1 Arial,sans-serif;letter-spacing:-1.5px;padding:3px 8px 3px 6px;color:#141d2a;background:var(--gold)}
+.eyebrow,th,footer{color:var(--dim)}
+h2,h3,p{margin:0}
+h2{font-size:clamp(24px,5.6cqw,39px);line-height:1.08;letter-spacing:-.045em;margin:20px 0 5px;font-weight:850}
+h3{font-size:17px;letter-spacing:-.4px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 9px}
+.duel div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-weight:700;font-size:17px}
+.duel div+div{justify-content:flex-end}
+.duel strong{font-size:clamp(25px,5.6cqw,40px);letter-spacing:-.05em;line-height:1.1;color:var(--gold)}
+.duel div+div strong{color:var(--ice)}
+.split{height:12px;transform:skewX(-16deg);gap:4px;margin:0 2px 5px}
+.split i{height:100%;background:var(--gold)}.split i+i{background:var(--ice)}
+button,input,summary{cursor:pointer}
+button{border:0;background:none;color:inherit;padding:0;font:inherit;min-height:44px}
+:focus-visible{outline:3px solid var(--ice);outline-offset:-3px}
+nav{gap:0;background:#162133;border-block:1px solid var(--line)}
+nav button{flex:1;min-height:48px;color:var(--dim);font-size:14px;font-weight:700;box-shadow:inset 0 -3px transparent}
+nav button[aria-pressed=true]{color:var(--gold);box-shadow:inset 0 -3px var(--gold);background:#ffcf6409}
+main{padding:20px var(--pad)}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin:9px 0 15px}
+th,td{text-align:right;padding:8px 5px;font-weight:700}
+th{font-size:11px;letter-spacing:.6px}
+th:first-child,td:first-child{width:24%;padding-left:0;text-align:left}
+td{border-top:1px solid var(--line);font-size:14px}
+td:first-child{padding-block:0}
+td:nth-child(2){color:var(--gold)}
+.track{height:4px;background:#2a394f;border-radius:3px;margin-top:5px;overflow:hidden}
+.track i{height:100%;display:block;background:var(--ice);border-radius:3px}
+td:nth-child(2) i{background:var(--gold)}
+td:last-child i{background:#95a7bf}
+.owner{display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:700;gap:4px}
+.owner span{color:#8194ad;font-size:18px}
+.owner[aria-pressed=true],.owner[aria-pressed=true] span{color:var(--gold)}
+aside,.scenario{background:#18263a;border-radius:11px;padding:15px}
+aside h3{color:var(--gold);margin-bottom:6px}
+.opp{display:grid;grid-template-columns: minmax(105px,auto) 1fr 53px;margin-top:7px;font-size:14px}
+.opp b{text-align:right}
+.opp .track{margin:0;height:6px}
+.fixed{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:6px 0 12px}
+.fixed>div{display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line)}
+.fixed .owner{width:auto}
+.fixed small{margin-left:auto}
+em{font:600 12px/1.5 'Geist Mono',monospace;color:var(--ice);font-style:normal}
+h3.sub{margin-top:20px}
+.scenario{margin-top:12px}
+.scenario strong{font-size:23px;letter-spacing:-.7px;color:var(--gold)}
+.scenario .track{height:6px;margin:7px 0 13px}
+.scenario .track i{background:var(--gold)}
+.game{display:grid;grid-template-columns:1fr auto 1fr;padding:9px 0;font-weight:700}
+.game+.game{border-top:1px solid #ffffff1a}
+.game span{display:flex;gap:9px;align-items:center}
+.game span:last-child{justify-content:flex-end;flex-direction:row-reverse}
+.game em{border-radius:4px;background:#273c56;text-align:center;min-width:22px;padding:2px}
+.presets{display:grid;grid-template-columns:1fr 1fr;margin:12px 0}
+.presets button{background:#23354c;border-radius:7px;font-size:13px;font-weight:650;padding:6px}
+#reset{color:var(--ice);font-size:13px}
+label{font-weight:650;font-size:14px;margin-top:9px}
+output{color:var(--gold);font:600 15px 'Geist Mono',monospace}
+input{accent-color:var(--gold);display:block;width:100%;height:35px;margin:0}
+details{border-top:1px solid var(--line)}
+summary{color:#d7e1ee;padding:15px 0;letter-spacing:.7px}
+details p{margin:0 0 12px}
+#outcome{margin-top:8px}
+#outcome h3{color:var(--gold);margin-bottom:5px}
+#outcome p{margin-bottom:6px}
+#scores .row{font-size:14px;padding:6px 0}
+#scores .cut{color:var(--gold);border-block:1px dashed #826f4b;margin:4px 0}
+#method{padding:0 var(--pad)}
+footer{padding:12px var(--pad);font-size:10px;background:#0a121e;letter-spacing:.7px}
+@media(hover:hover){button:hover,summary:hover{color:var(--gold)}}
+@container(max-width:480px){
+ .duel div{display:grid;gap:3px}.duel div+div{text-align:right}.duel div+div strong{grid-row:2}
+ td,nav button{font-size:13px}td,th{padding-inline:3px}th:first-child,td:first-child{width:26%}
+ .fixed{gap:0 12px}.fixed small{display:none}
+ .brand,.eyebrow{font-size:10px;letter-spacing:.8px}
+ .owner span{display:none}.game{font-size:14px}.game span{gap:5px}
 }
-trs.forEach((tr,i)=>tr.onclick=()=>pick(i));pick(5);
-const tabs=[...root.querySelectorAll('section>nav button')];
-tabs.forEach((t,i)=>t.onclick=()=>{tabs.forEach(b=>b.setAttribute('aria-pressed',b===t));q('#sim').hidden=!i;q('#odds').hidden=!!i});
-const inputs=[...root.querySelectorAll('input')];
-function calc(){
-let [w,l,d]=inputs.map(e=>{e.parentNode.querySelector('output').value=e.value;return Math.round(+e.value*100)});
-let t=12464+w,c=12432+l,m=12906+d;
-let scores=[13094,14778,12738,11844,17168,c,t,m,14646,8698].map((v,i)=>[v,names[i]]).sort((a,b)=>b[0]-a[0]);
-const cut=scores[5][0],cw=+(c>13094)+(c>=cut),tw=+(t>12738)+(t>=cut),inT=tw===2&&!cw;
-q('#sim aside').innerHTML='<b>Weekly cutoff · '+(cut/100).toFixed(2)+'</b>'+scores.slice(3,8).map(([v,x],i)=>'<div class="flex" style="color:'+(i<3?'#68efd1':'#c6d6ed')+'">'+(i+4)+'. '+x+'<b>'+(v/100).toFixed(2)+'</b></div>').join('')+'<hr><strong>'+ (inT?'Troy takes sixth':cw===2?'Carter takes fifth':'Carter takes sixth')+'</strong><p>Carter '+(14+cw)+'–'+(14-cw)+' · Troy '+(12+tw)+'–'+(16-tw)+'</p>#3 Brendan vs. #6 '+(inT?'Troy':cw===2?'Brett':'Carter')+'<br>#4 Isaiah vs. #5 '+(cw===2?'Carter':'Brett')
+@container(max-width:345px){td,nav button{font-size:12px}th{letter-spacing:0;font-size:10px}.brand{letter-spacing:.2px}.brand b{font-size:16px}.scenario,aside{padding:11px}.game{font-size:13px}.game em{min-width:18px}.opp{font-size:13px}.fixed{font-size:13px}}
+</style>
+<section aria-label="CTE playoff predictor">
+<header>
+<div class="row"><div class="brand"><b>67</b> Channel 67 Sports</div><div class="eyebrow">Week 14</div></div>
+<h2>One spot left</h2>
+<p>Playoff chances entering Monday night</p>
+<div class="duel"><div>Carter <strong>${pct(inCount(5))}</strong></div><div><strong>${pct(inCount(6))}</strong> Troy</div></div>
+<div class="split" aria-hidden="true"><i style="flex:${inCount(5)}"></i><i style="flex:${inCount(6)}"></i></div>
+</header>
+<nav aria-label="Playoff views">${['Seed odds','Matchups','Try scores'].map((t,i)=>`<button aria-pressed="${!i}" aria-controls="panel${i}">${t}</button>`).join('')}</nav>
+<main id="panel0">
+<h3>Wild cards</h3><p>Select an owner to see their Week 15 draw.</p>
+<table aria-label="Wild card odds"><thead><tr><th>Owner</th><th>In</th><th>#5</th><th>#6</th><th>Out</th></tr></thead>
+<tbody>${[4,5,6].map(i=>`<tr><td>${owner(i)}</td>${cell(inCount(i))}${cell(count(r=>r.five===i))}${cell(count(r=>r.six===i))}${cell(total-inCount(i))}</tr>`).join('')}</tbody></table>
+<aside id="opponents" aria-live="polite"></aside>
+<h3 class="sub">Division winners</h3><p>100% at the seed shown in all 144 scenarios.</p>
+<div class="fixed">${[0,1,2,3].map(i=>`<div><em>#${i+1}</em>${owner(i)}<small>${i<2?'Bye':'vs. #'+(8-i)}</small></div>`).join('')}</div>
+<p>Jacob and Jerry have first-round byes.</p>
+<h3 class="sub">Eliminated · 0% in</h3><p>Cotton, Jesse, Dan, Elijah and Mike</p>
+</main>
+<main id="panel1" hidden>
+<h3>Week 15 · First round</h3><p>Jacob and Jerry have byes in every bracket.</p>
+${draws.map(([a,b,n])=>`<div class="scenario"><div class="row"><strong>${pct(n)}</strong><small>${n} of ${total} scenarios</small></div>${bar(n)}${games(a,b)}</div>`).join('')}
+</main>
+<main id="panel2" hidden>
+<div class="row"><h3>Monday night simulator</h3><button id="reset">Reset</button></div>
+<p>Set fantasy points for the remaining starters. The forecast above stays fixed.</p>
+<div class="presets"><button>Warren 5 · Little 6</button><button>Warren 6 · Little 6</button></div>
+${fields.slice(0,3).map(slider).join('')}
+<details><summary>Elijah &amp; Cotton’s remaining points</summary>${slider(fields[3],3)}${slider(fields[4],4)}</details>
+<aside id="outcome" aria-live="polite"></aside>
+<div id="scores"></div>
+</main>
+<details id="method"><summary>How the odds work</summary>
+<p>Each of Jaylen Warren’s 12 previous CTE starts is paired with each of Cam Little’s 12. All 144 combinations carry equal weight. We add five points for Pittsburgh’s defense, 15 for Elijah and 35 for Cotton. These are scenario frequencies, not Sleeper projections. Players in the same game can affect each other.</p>
+<p>A head-to-head win and a score above the league median each earn one win. Season points break record ties. Brett owns that edge over Carter. Troy holds it over Carter if he sweeps and Carter loses twice.</p>
+<p>Try scores recalculates the median from all 12 totals. The sliders model one finish at a time. Pending stat corrections are excluded.</p></details>
+<footer>Sleeper · CTE League &nbsp; / &nbsp; Dec 14, 2026 · Pregame</footer>
+</section>`;
+      const owners = [...root.querySelectorAll('.owner')];
+      function pick(i) {
+        owners.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.owner)===i));
+        const options = {};
+        for (const [a,b,n] of draws) {
+          const opp = ({2:b,3:a,[a]:3,[b]:2})[i];
+          const key = i<2 ? 'First-round bye' : opp===undefined ? 'Miss playoffs' : 'vs. '+names[opp];
+          options[key]=(options[key]||0)+n;
+        }
+        get('opponents').innerHTML = '<h3>'+names[i]+' · Week 15</h3>'+
+          Object.entries(options).sort((a,b)=>b[1]-a[1]).map(([key,n])=>
+            `<div class="opp"><span>${key}</span>${bar(n)}<b>${pct(n)}</b></div>`).join('');
+      }
+      owners.forEach(b=>b.onclick=()=>pick(+b.dataset.owner));
+      pick(5);
+      const tabs = [...root.querySelectorAll('nav button')];
+      tabs.forEach(t=>t.onclick=()=>tabs.forEach((b,i)=>{
+        b.setAttribute('aria-pressed',b===t);
+        get('panel'+i).hidden=b!==t;
+      }));
+      const inputs = fields.map((_,i)=>get('s'+i));
+      function calc() {
+        const r = finish(...inputs.map((s,i)=>{
+          get('o'+i).value=Number(s.value).toFixed(i===0?1:0)+' pts';
+          return Math.round(+s.value*100);
+        }));
+        const rec = i=>r.wins[i]/2+'–'+(28-r.wins[i]/2);
+        const why = r.out===5 ? 'Troy wins both and passes Carter on season points.' :
+          r.score[5]>13094 ? 'Carter beats Jacob to clinch.' :
+          r.score[5]*2>r.mid ? 'Carter clinches with a median win.' :
+          r.score[6]<12738 ? 'Troy falls short against Brendan.' : 'Troy misses the median.';
+        get('outcome').innerHTML = `<h3>${names[r.out===5?6:5]} gets the last spot</h3><p>${why}</p>
+          <p>Carter ${rec(5)} · Troy ${rec(6)}</p>${games(r.five,r.six)}`;
+        get('scores').innerHTML='<h3 class="sub">Weekly scoring</h3>'+
+          r.order.map((i,k)=>`${k===6?'<div class="row cut"><b>League median</b><b>'+money(r.mid/2)+'</b></div>':''}<div class="row"><span><em>${k+1}.</em> ${names[i]}</span><b>${money(r.score[i])}</b></div>`).join('');
+      }
+      function set(w=12,l=7) {
+        inputs.forEach((s,i)=>s.value=i===0?w:i===1?l:fields[i][5]);
+        calc();
+      }
+      inputs.forEach(s=>s.oninput=calc);
+      get('reset').onclick=()=>set();
+      root.querySelectorAll('.presets button').forEach((b,i)=>b.onclick=()=>set(5+i,6));
+      calc();
+    }
+  });
 }
-function set(w=12,l=7,d=5){inputs.forEach((e,i)=>e.value=[w,l,d][i]);calc()}
-inputs.forEach(e=>e.oninput=calc);q('#reset').onclick=()=>set();root.querySelectorAll('#sim nav button').forEach((b,i)=>b.onclick=()=>set(5+i,6));set()
-}});
