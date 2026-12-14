@@ -122,14 +122,15 @@
     return '<div class="g-gd-team' + (lead ? ' is-leading' : '') + '" style="--team:' + (T() ? T().color(id) : '#aab0ba') + '">' +
       (T() ? T().avatar(id) : '<span class="n-avatar" aria-hidden="true">' + esc(o.name.slice(0, 2).toUpperCase()) + '</span>') +
       '<span class="g-gd-name"><strong>' + esc(o.name) + '</strong><small>' + esc(team) + (rec ? ' · ' + esc(rec) : '') + '</small></span>' +
-      '<span class="g-gd-score' + bump + '">' + (g.state === 'upcoming' ? '<span class="g-gd-dash">–</span>' : fmt(s.points)) + '</span></div>';
+      '<span class="g-gd-score' + bump + '">' + (!g.final && !g.a.points && !g.b.points ? '<span class="g-gd-dash">0.00</span>' : fmt(s.points)) + '</span></div>';
   }
   function card(g) {
     const A = g.a, B = g.b, nameA = ownerName(A.rosterId), nameB = ownerName(B.rosterId);
     const leadA = g.state !== 'upcoming' && A.points > B.points, leadB = g.state !== 'upcoming' && B.points > A.points;
     const mine = [owner(A.rosterId), owner(B.rosterId)].includes(myTeam()) && myTeam();
     const tags = g.tags.map(t => '<span class="g-tag ' + TAGS[t][1] + '">' + TAGS[t][0] + '</span>').join('');
-    const state = g.state === 'final' ? '<span class="g-tag is-final">Final</span>' : g.state === 'live' ? '<span class="g-tag is-live"><i aria-hidden="true"></i>Live</span>' : '<span class="g-tag">Upcoming</span>';
+    const waiting = !g.final && !A.points && !B.points;
+    const state = g.state === 'final' ? '<span class="g-tag is-final">Final</span>' : !waiting ? '<span class="g-tag is-live"><i aria-hidden="true"></i>Live</span>' : '<span class="g-tag">Not started</span>';
     let outlook = '';
     if (g.pA != null && !g.final) {
       const a = Math.round(g.pA * 100), b = 100 - a;
@@ -176,7 +177,7 @@
     const stats = doc.getElementById('cteGameDayStats'); if (stats) { const h = headline(m); set(stats, h); stats.hidden = !h; }
     const list = doc.getElementById('cteGameDayAlerts'); if (list) { const h = alerts(m); set(list, h); list.hidden = !h; }
     const badge = doc.getElementById('cteGameDayState');
-    if (badge) { const live = m.status === 'live' && m.anyStarted; badge.className = 'g-tag ' + (m.status === 'final' ? 'is-final' : live ? 'is-live' : ''); badge.innerHTML = m.status === 'final' ? 'Final' : live ? '<i aria-hidden="true"></i>Live' : 'Kickoff pending'; }
+    if (badge) { const live = m.status === 'live' && m.anyStarted; badge.className = 'g-tag ' + (m.status === 'final' ? 'is-final' : live ? 'is-live' : ''); badge.innerHTML = m.status === 'final' ? 'Final' : live ? '<i aria-hidden="true"></i>Live' : 'Not started'; }
     const note = doc.getElementById('cteGameDayNote');
     if (note) note.textContent = m.status === 'final' ? 'Week ' + ctx.week + ' is scored and final in Sleeper.' : m.hasOutlook ? 'Win outlook and projections are CTE estimates: every starter still on 0 is given his season average. They are not Sleeper projections.' : ctx.outlookState === 'failed' ? 'Live scores from Sleeper. The win outlook is unavailable right now.' : 'Live scores from Sleeper.';
     try { root.dispatchEvent(new Event('cte:my-team')); } catch (_) {}
@@ -201,7 +202,7 @@
       const rows = await root.CTE_Sleeper.getMatchups(ctx.leagueId, ctx.week, { fresh: true });
       ctx.pairs = root.CTE_LeagueEngine.groupMatchups(rows).filter(p => p.length === 2);
       paint();
-      const stamp = doc.getElementById('homeStamp'); if (stamp) stamp.textContent = 'Week ' + ctx.week + ' · Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · Sleeper';
+      const stamp = doc.getElementById('homeStamp'); if (stamp) stamp.textContent = 'Week ' + ctx.week + ' · Updated ' + new Date().toLocaleTimeString('en-US', { timeZone:'America/Chicago', hour: 'numeric', minute: '2-digit' }) + ' CT · Sleeper';
     } catch (_) { /* keep the last good scores on screen */ }
   }
   function schedule() {

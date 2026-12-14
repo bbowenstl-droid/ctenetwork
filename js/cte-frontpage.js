@@ -31,23 +31,24 @@
     return { id, league, users, rosters, lookup: UI.mapForSeason(season, users, rosters) };
   }
   const pairs = rows => window.CTE_LeagueEngine.groupMatchups(rows).filter(p => p.length === 2);
-  const record = (rosters, rid) => { const r = rosters.find(x => String(x.roster_id) === String(rid))?.settings || {}; return (r.wins || 0) + '–' + (r.losses || 0) + (r.ties ? '–' + r.ties : ''); };
 
   function renderTicker(d, week, rows) {
     const track = $('cteTickerTrack'); if (!track) return;
     let status = window.CTE_LeagueEngine.gameStatus(d.league, week);
-    if (status === 'live' && !rows.some(r => Number(r.points) > 0)) status = 'upcoming';
-    const label = status === 'final' ? 'Final' : status === 'live' ? 'Live' : 'Upcoming';
+    if (status === 'live' && !rows.some(r => window.CTE_LeagueEngine.score(r))) status = 'upcoming';
+
     const games = pairs(rows);
     const pv = $('cteHomePulseValue'), pd = $('cteHomePulseDetail');
     if (pv) pv.textContent = 'Week ' + week;
-    if (pd) pd.textContent = status === 'final' ? 'Final scores' : status === 'live' ? 'Games in progress' : 'Kickoff pending';
+    if (pd) pd.textContent = status === 'final' ? 'Final' : status === 'live' ? 'Live' : 'Not started';
     if (!games.length) { track.innerHTML = '<p class="fp-tick-empty">Matchups post when Sleeper sets the week.</p>'; return; }
     track.innerHTML = games.map(([a, b]) => {
       const side = r => { const id = d.lookup[String(r.roster_id)]?.ownerId; return { id, r }; };
-      const A = side(a), B = side(b), pa = Number(a.points || 0), pb = Number(b.points || 0), scored = status !== 'upcoming' && (pa || pb);
-      const row = (x, lead) => `<span class="fp-tick-team ${scored && lead ? 'is-ahead' : ''}">${avatar(x.id, 'sm')}<b>${esc(name(x.id))}</b><em>${scored ? pts(x.r.points) : esc(record(d.rosters, x.r.roster_id))}</em></span>`;
-      return `<a class="fp-tick" role="listitem" href="matchup.html?season=${esc(LD.league.currentSeason)}&week=${week}&matchup=${encodeURIComponent(a.matchup_id)}"><span class="fp-tick-status is-${status}">${label}</span>${row(A, pa > pb)}${row(B, pb > pa)}</a>`;
+      const A = side(a), B = side(b), pa = window.CTE_LeagueEngine.score(a) ?? 0, pb = window.CTE_LeagueEngine.score(b) ?? 0;
+      const scored = status === 'final' || (status === 'live' && (pa !== 0 || pb !== 0));
+      const label = status === 'final' ? 'Final' : scored ? 'Live' : 'Not started';
+      const row = (x, lead) => `<span class="fp-tick-team ${scored && lead ? 'is-ahead' : ''}">${avatar(x.id, 'sm')}<b>${esc(name(x.id))}</b><em>${scored ? pts(window.CTE_LeagueEngine.score(x.r)) : '0.00'}</em></span>`;
+      return `<a class="fp-tick" role="listitem" href="matchup.html?season=${esc(LD.league.currentSeason)}&week=${week}&matchup=${encodeURIComponent(a.matchup_id)}"><span class="fp-tick-status is-${scored ? status : 'upcoming'}">${label}</span>${row(A, pa > pb)}${row(B, pb > pa)}</a>`;
     }).join('');
   }
   function renderLeaders(d, week, rows) {
