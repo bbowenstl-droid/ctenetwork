@@ -15,7 +15,7 @@ for(const page of pages){
   const c=html.indexOf('css/cte-legacy-bridge.css');
   assert.ok(a>=0&&b>a&&c>b,page+' stylesheet order');
   assert.equal(html.split('css/cte-legacy-bridge.css').length-1,1,page+' duplicate bridge');
-  assert.match(html,/class="n-(?:app|legacy)"/,page+' missing body scope');
+  assert.match(html.match(/<body\b[^>]*\sclass="([^"]*)"/i)?.[1] || "",/(?:^|\s)n-(?:app|legacy)(?:\s|$)/,page+' missing body scope');
   console.log('PASS '+page+' opt-in order and scope');
 }
 assert.match(tokens,/--cte2-accent:/);
