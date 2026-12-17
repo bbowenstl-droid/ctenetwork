@@ -155,9 +155,9 @@
     for (const id of ids) { const p = parseSelectionId(id); if (p) { c[p.type]++; c.total++; } }
     return c;
   }
-  function requirement(book) { return (book.leagueChallenge && book.leagueChallenge.required) || { ml: 3, ats: 3 }; }
+  function requirement(book, week = book.week) { return book.leagueChallenge?.weeklyRequirements?.[week] || (book.leagueChallenge && book.leagueChallenge.required) || { ml: 3, ats: 3 }; }
   function validateCard(ids, book, week = book.week) {
-    const req = requirement(book), errors = [], seen = new Set(), slots = new Set();
+    const req = requirement(book, week), errors = [], seen = new Set(), slots = new Set();
     for (const id of ids) {
       const sel = selection(book, id);
       if (!sel) { errors.push(`Unknown selection ${id}`); continue; }
@@ -234,7 +234,7 @@
       const staked = round2(wagers.reduce((a, x) => a + Number(x.stake || 0), 0));
       const issues = [];
       const counts = cardCounts(wagers.filter(x => !x.invalid).map(x => x.sel.id), book);
-      const req = requirement(book);
+      const req = requirement(book, w);
       if (counts.ml !== req.ml || counts.ats !== req.ats) issues.push(`Card needs ${req.ml} ML + ${req.ats} ATS (has ${counts.ml} ML + ${counts.ats} ATS)`);
       if (startBank != null && (card.allowReserve ? staked - startBank > EPS : Math.abs(staked - startBank) > EPS)) issues.push(`Stakes total ${formatMoney(staked)}, bankroll is ${formatMoney(startBank)}`);
       if (wagers.some(x => x.invalid)) issues.push('A wager points at a market that is not on the board');
@@ -324,9 +324,9 @@
    * One parlay per owner per week. Legs come from the same board. One leg per matchup
    * (no same-game parlays). A push drops that leg and the parlay pays on the rest;
    * any losing leg loses the parlay; all legs pushing returns the stake. */
-  function parlayRules(book) {
+  function parlayRules(book, week = book?.week) {
     const p = (book && book.parlay) || {};
-    return { stake: Number(p.stake || 100), minLegs: Number(p.minLegs || 2), maxLegs: Number(p.maxLegs || 6) };
+    return { stake: Number(p.stake || 100), minLegs: Number(p.minLegs || 2), maxLegs: Math.min(Number(p.maxLegs || 6), book?.markets ? weekMarkets(book,week).length || 6 : 6) };
   }
   function decimalOdds(odds) { const o = Number(odds); return o > 0 ? 1 + o / 100 : 1 + 100 / Math.abs(o); }
   function americanFromDecimal(d) {
@@ -342,7 +342,7 @@
     return { profit: round2(stake * (d - 1)), returned: round2(stake * d) };
   }
   function validateParlay(ids, book, week) {
-    const rules = parlayRules(book), errors = [], seen = new Set();
+    const rules = parlayRules(book, week), errors = [], seen = new Set();
     const wk = Number(week != null ? week : book.week);
     const sels = (ids || []).map(id => selection(book, id));
     if (sels.some(s => !s)) errors.push('A leg is not on the board');

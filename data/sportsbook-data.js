@@ -1,13 +1,13 @@
 /** CTE Sportsbook: fictional CTE$ only. Wednesday lines, Friday refresh, Sunday noon Central lock. */
 window.CTE_SPORTSBOOK = {
   "season": 2026,
-  "week": 13,
+  "week": 15,
   "status": "opening",
-  "lockAt": "2026-12-06T12:00:00-06:00",
-  "lockLabel": "Sunday December 6 at noon Central (CST)",
+  "lockAt": "2026-12-20T12:00:00-06:00",
+  "lockLabel": "Sunday December 20 at noon Central (CST)",
   "currency": "CTE$",
-  "updatedAt": "2026-12-01T07:22:52.348Z",
-  "quoteNote": "Week 13 early lines, December 1. Spreads use each team’s average score across Weeks 1–12, counting the last four weeks twice. Moneylines use the same weights across all head-to-head score combinations. These CTE$ openers do not adjust for Week 13 byes, injuries or lineup changes. Cards lock Sunday, December 6 at noon Central.",
+  "updatedAt": "2026-12-17T19:22:00Z",
+  "quoteNote": "Channel 67 fictional openers, Dec 17. Brendan gets a slight edge for winning three of the last five weekly score comparisons. Isaiah averaged a 5.16-point edge in two meetings with Carter. Moneylines reflect editorial estimates. Tickets keep their accepted prices.",
   "markets": [
     {
       "id": "w5-brendan-brett",
@@ -1881,11 +1881,107 @@ window.CTE_SPORTSBOOK = {
         }
       ],
       "assumptions": "Weighted scoring averages: Jesse 108.1, Troy 121.9. Historical win estimate: 34.8% / 65.2%."
+    },
+    {
+      "id": "w15-brendan-brett",
+      "week": 15,
+      "sides": [
+        "brendan",
+        "brett"
+      ],
+      "seed": {
+        "brendan": 3,
+        "brett": 6
+      },
+      "records": {
+        "brendan": "18–10",
+        "brett": "15–13"
+      },
+      "nextUp": "#2 Jerry",
+      "spread": {
+        "brendan": {
+          "line": -1.5,
+          "odds": -110
+        },
+        "brett": {
+          "line": 1.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "brendan": -108,
+        "brett": 108
+      },
+      "lineHistory": [
+        {
+          "label": "Opening",
+          "at": "2026-12-17",
+          "fav": "brendan",
+          "points": 1.5
+        }
+      ],
+      "assumptions": "Brett led 675.70 to 669.56 over five weeks. Brendan won three of those five.",
+      "takes": {
+        "carl": "Brett by 4. Walker gets Monday night. Brendan gets to type “hell of a season, boys.”",
+        "holly": "Brendan by 6. I’ll take that receiving corps over a repeat of Brett’s 171.68."
+      },
+      "openMoneyline": {
+        "brendan": -108,
+        "brett": 108
+      }
+    },
+    {
+      "id": "w15-isaiah-carter",
+      "week": 15,
+      "sides": [
+        "isaiah",
+        "carter"
+      ],
+      "seed": {
+        "isaiah": 4,
+        "carter": 5
+      },
+      "records": {
+        "isaiah": "18–10",
+        "carter": "16–12"
+      },
+      "nextUp": "#1 Jacob",
+      "spread": {
+        "isaiah": {
+          "line": -5.5,
+          "odds": -110
+        },
+        "carter": {
+          "line": 5.5,
+          "odds": -110
+        }
+      },
+      "moneyline": {
+        "isaiah": -135,
+        "carter": 135
+      },
+      "lineHistory": [
+        {
+          "label": "Opening",
+          "at": "2026-12-17",
+          "fav": "isaiah",
+          "points": 5.5
+        }
+      ],
+      "assumptions": "They split the series. Isaiah won the aggregate 232.50 to 222.18.",
+      "takes": {
+        "carl": "Isaiah by 7. One Goff touchdown to St. Brown and Carter’s lead could disappear in six seconds.",
+        "holly": "Carter by 2. Five straight head-to-head wins and I get points? Hand me the damn slip."
+      },
+      "openMoneyline": {
+        "isaiah": -135,
+        "carter": 135
+      }
     }
   ],
   "sources": {
     "open": {
-      "label": "Week 13 early board — December 1, 2026"
+      "label": "Channel 67 • Round one"
     },
     "current": {
       "label": "Week 13 early board — December 1, 2026"
@@ -2119,6 +2215,45 @@ window.CTE_SPORTSBOOK = {
               "lock": true
             }
           ]
+        },
+        "15": {
+          "allowReserve": true,
+          "postedAt": "2026-12-17T19:22:00Z",
+          "note": "Round one • 20 CTE$ per pick, balance held in reserve.",
+          "wagers": [
+            {
+              "market": "w15-brendan-brett",
+              "side": "brett",
+              "type": "ml",
+              "stake": 20,
+              "odds": 108
+            },
+            {
+              "market": "w15-brendan-brett",
+              "side": "brett",
+              "type": "ats",
+              "stake": 20,
+              "lock": true,
+              "line": 1.5,
+              "odds": -110
+            },
+            {
+              "market": "w15-isaiah-carter",
+              "side": "isaiah",
+              "type": "ml",
+              "stake": 20,
+              "odds": -135
+            },
+            {
+              "market": "w15-isaiah-carter",
+              "side": "isaiah",
+              "type": "ats",
+              "stake": 20,
+              "lock": false,
+              "line": -5.5,
+              "odds": -110
+            }
+          ]
         }
       }
     },
@@ -2349,6 +2484,45 @@ window.CTE_SPORTSBOOK = {
               "lock": true
             }
           ]
+        },
+        "15": {
+          "allowReserve": true,
+          "postedAt": "2026-12-17T19:22:00Z",
+          "note": "Round one • 20 CTE$ per pick, balance held in reserve.",
+          "wagers": [
+            {
+              "market": "w15-brendan-brett",
+              "side": "brendan",
+              "type": "ml",
+              "stake": 20,
+              "odds": -108
+            },
+            {
+              "market": "w15-brendan-brett",
+              "side": "brendan",
+              "type": "ats",
+              "stake": 20,
+              "lock": true,
+              "line": -1.5,
+              "odds": -110
+            },
+            {
+              "market": "w15-isaiah-carter",
+              "side": "carter",
+              "type": "ml",
+              "stake": 20,
+              "odds": 135
+            },
+            {
+              "market": "w15-isaiah-carter",
+              "side": "carter",
+              "type": "ats",
+              "stake": 20,
+              "lock": false,
+              "line": 5.5,
+              "odds": -110
+            }
+          ]
         }
       }
     }
@@ -2446,7 +2620,13 @@ window.CTE_SPORTSBOOK = {
         }
       }
     },
-    "parlays": {}
+    "parlays": {},
+    "weeklyRequirements": {
+      "15": {
+        "ml": 2,
+        "ats": 2
+      }
+    }
   },
   "results": {
     "w4-brendan-jacob": {

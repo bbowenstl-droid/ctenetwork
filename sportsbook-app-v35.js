@@ -10,6 +10,9 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const money = (n, o) => E.formatMoney(n, o);
 const commissionerResults = () => Object.fromEntries(Object.entries(B.results || {}).filter(([, r]) => r && r.scores).map(([id, r]) => [id, { final: true, ...r, source: 'commissioner' }]));
 const markets = E.weekMarkets(B);
+const cardRules = B.leagueChallenge.weeklyRequirements?.[B.week] || B.leagueChallenge.required;
+const size = cardRules.ml + cardRules.ats;
+const format = `${cardRules.ml} moneylines + ${cardRules.ats} spreads`;
 const TABS = { board: 'board', 'my-card': 'card', 'carl-vs-holly': 'duel', leaderboard: 'leaders', results: 'results', commissioner: 'commish' };
 
 const state = {
@@ -20,7 +23,7 @@ const state = {
   // cloud: null = still checking; { ok:false } = device-only; { ok:true, linked, status, subs }
   cloud: C ? null : { ok: false }, linking: false
 };
-const cloudOn = () => !!(state.cloud && state.cloud.ok);
+const cloudOn = () => !!(state.cloud && state.cloud.ok && !state.cloud.deviceOnly);
 const linked = () => cloudOn() && state.cloud.linked ? state.cloud.linked : null;
 const whoAmI = () => linked() || state.ownerId;
 /** Book with everyone's submitted cards/parlays merged in (after lock). */
@@ -135,15 +138,15 @@ function marketTop(m, phase, index) {
   else if (phase === 'live') when = live && live.started ? '<span class="bk-live-dot" aria-hidden="true"></span><strong style="color:var(--bk-text)">Live</strong>' : '<span>\uD83D\uDD12 Locked \u00b7 awaiting kickoff</span>';
   else when = `<span>Locks ${esc(lockLabel())}</span>`;
   const warn = pairing === 'mismatch' ? ' \u00b7 <span style="color:var(--bk-move)">Sleeper pairing differs</span>' : '';
-  return `<div class="bk-market-top"><span class="bk-when">${when}${warn}</span><span>Game ${index + 1}</span></div>`;
+  return `<div class="bk-market-top"><span class="bk-when">${when}${warn}</span><b>${m.nextUp ? "Winner plays " + esc(m.nextUp) : "Game " + (index+1)}</b></div>`;
 }
 function teamRow(m, side, phase) {
   const o = owner(side), c = state.ctx && state.ctx.owners[side], fav = E.favorite(m) === side;
   const live = state.ctx && state.ctx.live[m.id], res = state.results[m.id];
   const scores = res && res.final ? res.scores : live && live.started && phase !== 'open' ? live.scores : null;
   const opp = E.opponent(m, side);
-  const sub = c ? `${recText(c)} \u00b7 ${c.pf.toFixed(1)} PF` : state.ctxError ? esc(o.currentTeamName || '') : '<span class="bk-skel" style="display:inline-block;width:90px;height:10px"></span>';
-  return `<div class="bk-team">${avatar(side)}<div class="bk-team-text"><span class="bk-team-name">${esc(o.name)}${fav ? '<span class="bk-fav" aria-label="favorite">FAV</span>' : ''}</span><span class="bk-team-sub bk-num">${sub}</span></div>${scores ? `<span class="bk-score bk-num ${scores[side] > scores[opp] ? 'is-ahead' : ''}">${scores[side].toFixed(2)}</span>` : ''}</div>
+  const sub = m.records ? esc(m.records[side]) + " · " + esc(o.currentTeamName) : c ? `${recText(c)} \u00b7 ${c.pf.toFixed(1)} PF` : state.ctxError ? esc(o.currentTeamName || '') : '<span class="bk-skel" style="display:inline-block;width:90px;height:10px"></span>';
+  return `<div class="bk-team">${m.seed ? `<b class="seed67">#${m.seed[side]}</b>` : avatar(side)}<div class="bk-team-text"><span class="bk-team-name">${esc(o.name)}${fav ? '<span class="bk-fav" aria-label="favorite">FAV</span>' : ''}</span><span class="bk-team-sub bk-num">${sub}</span></div>${scores ? `<span class="bk-score bk-num ${scores[side] > scores[opp] ? 'is-ahead' : ''}">${scores[side].toFixed(2)}</span>` : ''}</div>
     ${oddsButton(m, 'ats', side, phase)}${oddsButton(m, 'ml', side, phase)}`;
 }
 function myStatusRow(m, phase) {
@@ -160,31 +163,45 @@ function myStatusRow(m, phase) {
   });
   return `<div class="bk-status-row" aria-label="Your picks in this game">${chips.join('')}</div>`;
 }
+function desk(m) {
+  const [a,b] = m.sides;
+  const pa = E.impliedProbability(m.moneyline[a]), pb = E.impliedProbability(m.moneyline[b]);
+  const pct = Math.round(pa/(pa+pb)*100);
+  const picks = ['carl','holly'].map(id=>{
+    const person = B.personalities[id];
+    const bet = person.cards[B.week]?.wagers.find(w=>w.market===m.id && w.type==='ats');
+    if(!bet) return '';
+    return `<span><img src="${esc(person.image)}" alt="">${esc(person.shortName)} <b>${esc(owner(bet.side).name)} ${E.formatLine(bet.line)}</b></span>`;
+  }).join('');
+  return `<div class="edge67"><div><b>${esc(owner(a).name)} ${pct}%</b> Implied win % <b>${100-pct}% ${esc(owner(b).name)}</b></div><i style="--share:${pct}%"></i></div>
+    <div class="picks67">${picks}</div>`;
+}
 function marketCard(m, index) {
   const phase = E.marketPhase(B, m, now(), state.results);
   const mv = E.lineMovement(m), open = state.open.has(m.id);
   return `<article class="bk-market ${open ? 'is-open' : ''}" data-market="${esc(m.id)}" aria-labelledby="t-${esc(m.id)}">
     <h3 class="bk-sr" id="t-${esc(m.id)}">${esc(owner(m.sides[0]).name)} versus ${esc(owner(m.sides[1]).name)}</h3>
     ${marketTop(m, phase, index)}
-    <div class="bk-grid"><span class="bk-colhead"><span class="bk-sr">Team</span></span><span class="bk-colhead">Spread</span><span class="bk-colhead">Moneyline</span>
+    <div class="bk-grid"><span class="bk-colhead">Team</span><span class="bk-colhead">Spread</span><span class="bk-colhead">Moneyline</span>
       ${teamRow(m, m.sides[0], phase)}${teamRow(m, m.sides[1], phase)}</div>
-    ${myStatusRow(m, phase)}
-    <div class="bk-market-foot">${mv && mv.points ? `<span class="bk-move-chip"><span class="bk-arrow" aria-hidden="true">${mv.toward === E.favorite(m) ? '\u2197' : '\u2198'}</span>Open ${E.formatLine(-mv.open.points)} \u2192 <b>${E.formatLine(-mv.current.points)}</b></span>` : '<span>No line movement</span>'}
-      <button type="button" class="bk-more" aria-expanded="${open}" aria-controls="d-${esc(m.id)}" data-expand="${esc(m.id)}">${open ? 'Less' : 'Matchup'}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    ${myStatusRow(m, phase)}${m.nextUp ? desk(m) : ""}
+    <div class="bk-market-foot">${mv && mv.points ? `<span class="bk-move-chip"><span class="bk-arrow" aria-hidden="true">${mv.toward === E.favorite(m) ? '\u2197' : '\u2198'}</span>Open ${E.formatLine(-mv.open.points)} \u2192 <b>${E.formatLine(-mv.current.points)}</b></span>` : '<span>Opening line</span>'}
+      <button type="button" class="bk-more" aria-expanded="${open}" aria-controls="d-${esc(m.id)}" data-expand="${esc(m.id)}">${open ? 'Close' : 'Breakdown'}<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <div class="bk-detail" id="d-${esc(m.id)}" role="region" aria-label="Matchup analysis"><div>${open ? detailHTML(m) : ''}</div></div>
   </article>`;
 }
 function renderBoard() {
   const phase = state.phase;
-  const heading = phase === 'open' ? `Week ${B.week} board` : phase === 'live' ? `Week ${B.week} \u00b7 markets locked` : `Week ${B.week} \u00b7 final`;
-  const note = phase === 'open' ? 'Tap a number to add it to your card. 3 moneylines + 3 spreads.' : phase === 'live' ? 'No new selections. Scores refresh every minute.' : 'Every market is graded. See Results.';
+  const heading = phase === 'open' ? `${markets[0]?.nextUp ? "First round" : "Week " + B.week}` : phase === 'live' ? `Week ${B.week} \u00b7 markets locked` : `Week ${B.week} \u00b7 final`;
+  const note = phase === 'open' ? `Pick ${format}. Fictional CTE$ only.` : phase === 'live' ? 'No new selections. Scores refresh every minute.' : 'Every market is graded. See Results.';
   const par = state.mode === 'parlay';
   const modeSwitch = phase === 'open' ? `<div class="bk-mode" role="group" aria-label="What are you building?"><button type="button" data-mode="card" aria-pressed="${!par}">Weekly card${state.card ? ' \u2713' : ''}</button><button type="button" data-mode="parlay" aria-pressed="${par}">Parlay${state.parlay ? ' \u2713' : ''}</button></div>` : '';
   $('#panel-board').innerHTML = `<div class="bk-head"><h2>${heading}</h2><p>${par && phase === 'open' ? `Tap numbers to build your parlay. ${E.parlayRules(B).minLegs}\u2013${E.parlayRules(B).maxLegs} legs, one per matchup.` : note}</p></div>
-    ${B.quoteNote ? `<p class="bk-note" style="margin-bottom:12px">${esc(B.quoteNote)}</p>` : ''}
-    ${modeSwitch}${submissionsHTML()}
-    ${state.ctxError ? `<p class="bk-note" style="margin-bottom:12px">Sleeper is unreachable, so records and scores are hidden. Lines and your card still work. <button type="button" class="bk-link-btn" data-retry>Retry</button></p>` : ''}
+
+    ${modeSwitch}
+    ${state.ctxError ? `<p class="bk-note" style="margin-bottom:12px">Sleeper offline · Scores unavailable. <button type="button" class="bk-link-btn" data-retry>Retry</button></p>` : ''}
     <div class="bk-board">${markets.map(marketCard).join('')}</div>
+    ${submissionsHTML()}<details class="ledger67"><summary>How we set the lines</summary>${esc(B.quoteNote || "")}</details>
     <p class="bk-note" style="margin-top:14px">Opening numbers and Anita's takes: ${B.sources.open.articleId ? `<a href="article.html?id=${esc(B.sources.open.articleId)}">${esc(B.sources.open.label)}</a>` : esc(B.sources.open.label)}. Records and points come from Sleeper.</p>`;
 }
 function submissionsHTML() {
@@ -238,7 +255,7 @@ function probHTML(m) {
   return `<div class="bk-block"><h3>What the moneyline implies</h3>
     <div class="bk-prob bk-num"><span>${esc(owner(a).name)} ${E.formatPct(pa)}</span><span>${esc(owner(b).name)} ${E.formatPct(pb)}</span></div>
     <div class="bk-probbar" aria-hidden="true"><i style="flex:${pa}"></i><i style="flex:${pb}"></i></div>
-    <p class="bk-block-note">Implied probabilities include the book's margin, so they add up to ${E.formatPct(pa + pb)}.</p></div>`;
+    <p class="bk-block-note">These prices imply a combined ${E.formatPct(pa + pb)}.</p></div>`;
 }
 function takesHTML(m) {
   const t = m.takes || {};
@@ -278,7 +295,7 @@ async function toggleDetail(id) {
   const el = $(`.bk-market[data-market="${CSS.escape(id)}"]`), btn = el.querySelector('[data-expand]');
   const opening = !state.open.has(id);
   if (opening) state.open.add(id); else state.open.delete(id);
-  btn.setAttribute('aria-expanded', String(opening)); btn.firstChild.textContent = opening ? 'Less' : 'Matchup';
+  btn.setAttribute('aria-expanded', String(opening)); btn.firstChild.textContent = opening ? 'Close' : 'Breakdown';
   const box = el.querySelector('.bk-detail > div');
   if (opening) { box.innerHTML = detailHTML(markets.find(m => m.id === id)); el.classList.add('is-open'); playMovement(box); state.animated.add(id); }
   else el.classList.remove('is-open');
@@ -304,7 +321,7 @@ function pickRow(sel, stake, removable, extra = '') {
     <span class="bk-pick-money bk-num"><span>Stake <b>${money(stake)}</b></span><span>Profit <b>${money(p)}</b></span><span>Return <b>${money(r)}</b></span></span></li>`;
 }
 function progressHTML(ids) {
-  const c = E.cardCounts(ids), req = B.leagueChallenge.required, tot = req.ml + req.ats;
+  const c = E.cardCounts(ids), req = cardRules, tot = req.ml + req.ats;
   const cell = (label, n, of) => `<div class="${n === of ? 'is-done' : ''}"><small>${label}</small><strong class="bk-num">${n} / ${of}</strong><i><b style="transform:scaleX(${n / of})"></b></i></div>`;
   return `<div class="bk-progress" role="status" aria-label="Card progress: ${c.ml} of ${req.ml} moneylines, ${c.ats} of ${req.ats} spreads">${cell('Moneyline', c.ml, req.ml)}${cell('ATS', c.ats, req.ats)}${cell('Total', c.total, tot)}</div>`;
 }
@@ -313,7 +330,7 @@ function ownerSelect() {
   return `<div class="bk-owner"><label>Whose card is this?</label><select data-owner-select aria-label="Whose card is this"><option value="">Choose your team</option>${active.map(o => `<option value="${esc(o.id)}" ${o.id === state.ownerId ? 'selected' : ''}>${esc(o.name)} \u2014 ${esc(o.currentTeamName || '')}</option>`).join('')}</select></div>`;
 }
 function identityHTML() {
-  if (!cloudOn()) return ownerSelect();
+  if (!cloudOn()) return ownerSelect() + `<p class="bk-note">${state.cloud ? "Device only · Share your receipt with the commissioner to count." : "Checking league sync…"}</p>`;
   const me = linked();
   if (me) return `<div class="bk-owner bk-ident"><span>Playing as <b>${esc(owner(me).name)}</b></span><button type="button" class="bk-link-btn" data-unlink>Not you?</button></div>`;
   const active = Object.values(window.CTE_LEAGUE_DATA.owners).filter(o => o.status === 'active').sort((a, b) => a.name.localeCompare(b.name));
@@ -347,7 +364,7 @@ function slipHTML() {
   const hint = missing.length ? `Add ${missing.join(' and ')}.` : block || 'Ready. Locks can be edited until Sunday noon Central.';
   return `<div class="bk-slip"><div class="bk-slip-head"><h2>Bet slip <span class="bk-sr">${ids.length} selections</span></h2>${ids.length ? '<button type="button" class="bk-link-btn" data-clear>Clear slip</button>' : ''}</div>
     ${identityHTML()}${progressHTML(ids)}
-    ${sels.length ? `<ul class="bk-picks" aria-label="Selections">${sels.map(s => pickRow(s, stake, true)).join('')}</ul>` : `<p class="bk-slip-empty">Your Week ${B.week} card is empty. Pick exactly three moneylines and three spreads from the board. Every pick carries a standard ${money(stake)} stake.</p>`}
+    ${sels.length ? `<ul class="bk-picks" aria-label="Selections">${sels.map(s => pickRow(s, stake, true)).join('')}</ul>` : `<p class="bk-slip-empty">Your Week ${B.week} card is empty. Pick exactly ${format} from the board. Every pick carries a standard ${money(stake)} stake.</p>`}
     ${sels.length ? `<div class="bk-totals bk-num"><div><span>Standard stake</span><b>${money(stake)} \u00d7 ${sels.length} = ${money(stake * sels.length)}</b></div><div><span>Potential profit</span><b>${money(totalProfit)}</b></div><div class="bk-return"><span>Potential return</span><b>${money(totalReturn)}</b></div></div>` : ''}
     <div class="bk-slip-actions"><button type="button" class="bk-cta" data-lock ${v.valid && !block ? '' : 'disabled'}>Lock in Week ${B.week} card</button><p class="bk-slip-hint" aria-live="polite">${esc(hint)}</p></div></div>`;
 }
@@ -396,8 +413,8 @@ function renderSlips() {
   for (const host of $$('[data-slip-host]')) host.innerHTML = slipHTML();
   const pill = $('#bkPill'), par = state.mode === 'parlay', n = par ? state.pids.length : state.ids.length;
   pill.hidden = state.phase !== 'open' || (par ? !!state.parlay : !!state.card) || n === 0 || state.tab === 'card';
-  $('#bkPillCount').textContent = par ? `${n} leg${n === 1 ? '' : 's'}` : `${n}/6`;
-  $('#bkPillText').textContent = par ? (E.validateParlay(state.pids, B).valid ? 'Review & lock parlay' : 'Parlay') : n === 6 && E.validateCard(state.ids, B).valid ? 'Review & lock card' : 'Bet slip';
+  $('#bkPillCount').textContent = par ? `${n} leg${n === 1 ? '' : 's'}` : `${n}/${size}`;
+  $('#bkPillText').textContent = par ? (E.validateParlay(state.pids, B).valid ? 'Review & lock parlay' : 'Parlay') : n === size && E.validateCard(state.ids, B).valid ? 'Review & lock card' : 'Bet slip';
   const badge = $('#tab-card b'); if (badge) badge.remove();
   if (n && !state.card) $('#tab-card').insertAdjacentHTML('beforeend', `<b aria-label="${n} selections">${n}</b>`);
 }
@@ -501,8 +518,8 @@ function renderCardTab() {
     }
     return;
   }
-  host.innerHTML = `<div class="bk-head"><h2>My card</h2><p>3 moneylines + 3 spreads \u00b7 ${money(B.leagueChallenge.stake)} standard stake</p></div>
-    <p class="bk-note" style="margin-bottom:14px">Everyone plays the same six-pick card. Standings are ranked by fictional profit, so hitting a big underdog beats going 4\u20132 on chalk.</p>
+  host.innerHTML = `<div class="bk-head"><h2>My card</h2><p>${format} \u00b7 ${money(B.leagueChallenge.stake)} standard stake</p></div>
+    <p class="bk-note" style="margin-bottom:14px">Everyone plays the same ${size}-pick card. Standings are ranked by fictional profit, so hitting a big underdog beats going 4\u20132 on chalk.</p>
     <div class="bk-pcard" data-slip-host></div>${parlaySectionHTML()}`;
 }
 function parlaySectionHTML() {
@@ -579,7 +596,7 @@ function personalityCard(led) {
   const p = led.personality, wk = led.thisWeek, cls = p.id === 'carl' ? 'is-carl' : 'is-holly';
   const start = wk && wk.start;
   if (!wk || wk.status === 'no-card') {
-    const req = B.leagueChallenge.required, slots = [...Array(req.ml).fill('ML'), ...Array(req.ats).fill('ATS')];
+    const req = cardRules, slots = [...Array(req.ml).fill('ML'), ...Array(req.ats).fill('ATS')];
     return `<div class="bk-pcard ${cls}"><h3>${esc(p.shortName)}'s Week ${B.week} card</h3><p>${start != null ? `Must stake all ${money(start)}` : 'Bankroll pending last week\'s results'} across 3 ML + 3 ATS.</p>
       <div class="bk-alloc" aria-hidden="true"></div>${slots.map((t, i) => `<div class="bk-slot"><span>${t}</span><span>${i === 0 ? `${esc(p.shortName)} hasn't posted this week's card.` : 'Open slot'}</span></div>`).join('')}</div>`;
   }
@@ -601,7 +618,7 @@ function sparkline(carl, holly) {
 }
 function renderDuel() {
   const carl = E.bankrollLedger(B, 'carl', state.results), holly = E.bankrollLedger(B, 'holly', state.results);
-  const delta = led => led.lastWeekPnl == null ? '<span class="bk-delta">No settled weeks yet</span>' : `<span class="bk-delta ${led.lastWeekPnl > 0 ? 'is-up' : led.lastWeekPnl < 0 ? 'is-down' : ''}">${led.lastWeekPnl > 0 ? '\u25b2' : led.lastWeekPnl < 0 ? '\u25bc' : '='} ${money(led.lastWeekPnl, { sign: true })} last week</span>`;
+  const delta = led => led.lastWeekPnl == null ? '<span class="bk-delta">No settled weeks yet</span>' : `<span class="bk-delta ${led.lastWeekPnl > 0 ? 'is-up' : led.lastWeekPnl < 0 ? 'is-down' : ''}">${led.lastWeekPnl > 0 ? '\u25b2' : led.lastWeekPnl < 0 ? '\u25bc' : '='} ${money(led.lastWeekPnl, { sign: true })} last settled week</span>`;
   const duelist = (led, cls) => `<div class="bk-duelist ${cls}"><img src="${esc(led.personality.image)}" alt="${esc(led.personality.name)}" loading="lazy"><h3>${esc(led.personality.name)}</h3><strong class="bk-bank bk-num" data-count="${led.current}" data-value="${led.current}">${money(led.current)}</strong>${delta(led)}${led.busted ? '<span class="bk-badge" data-b="degen">BUSTED</span>' : ''}</div>`;
   const cmp = (label, a, b, av, bv, higherWins = true) => {
     const aw = av != null && bv != null && (higherWins ? av > bv : av < bv), bw = av != null && bv != null && (higherWins ? bv > av : bv < av);
@@ -629,7 +646,7 @@ function renderDuel() {
     </div>
     <div class="bk-duel-cards">${personalityCard(carl)}${personalityCard(holly)}</div>
     ${ledgerTable(carl, holly)}
-    <p class="bk-note" style="margin-top:14px">Rules: both started Week ${B.personalities.carl.startWeek} with ${money(B.personalities.carl.startingBankroll)}. Cards contain exactly 3 moneyline and 3 ATS bets. Full-bankroll staking applies unless a posted card explicitly allows a reserve; Week 7 allows reserves. Whatever they finish with is next week's bankroll.</p>`;
+    <p class="bk-note" style="margin-top:14px">Rules: both started Week ${B.personalities.carl.startWeek} with ${money(B.personalities.carl.startingBankroll)}. Cards contain three moneylines and three spreads in the regular season, two of each in Round 1. Full-bankroll staking applies unless a posted card explicitly allows a reserve; Week 7 allows reserves. Whatever they finish with is next week's bankroll.</p>`;
   for (const el of $$('#panel-duel [data-count]')) countUp(el, Number(el.dataset.count));
 }
 function ledgerTable(carl, holly) {
@@ -716,7 +733,7 @@ function renderResults() {
       } else if (sc) {
         const ls = E.liveStatus(E.selection(B, E.selectionId(m.id, 'ats', fav)), sc);
         meta = `<span class="bk-chip"><span class="bk-live-dot" aria-hidden="true"></span> Live</span><span class="bk-chip" data-s="${ls.status}">${esc(owner(fav).name)} ${E.formatLine(m.spread[fav].line)} ${ls.status === 'covering' ? 'covering \u2713' : ls.status === 'push' ? 'on the number =' : 'not covering \u2715'}</span>`;
-      } else meta = `<span class="bk-chip">${phase === 'open' ? 'Not started' : 'Awaiting kickoff'}</span><span class="bk-chip">${esc(owner(fav).name)} ${E.formatLine(m.spread[fav].line)} \u00b7 ${E.formatOdds(m.moneyline[fav])}</span>`;
+      } else meta = `<span class="bk-chip">${w < B.week ? 'Result unavailable' : phase === 'open' ? 'Not started' : 'Awaiting score'}</span><span class="bk-chip">${esc(owner(fav).name)} ${E.formatLine(m.spread[fav].line)} \u00b7 ${E.formatOdds(m.moneyline[fav])}</span>`;
       return `<div class="bk-result"><div class="bk-result-score bk-num">${esc(owner(a).name)} ${sc ? sc[a].toFixed(2) : ''} <span>vs</span> ${esc(owner(b).name)} ${sc ? sc[b].toFixed(2) : ''}</div><div class="bk-result-meta">${meta}</div></div>`;
     }).join('')}</div>`;
   };
@@ -728,14 +745,14 @@ function renderResults() {
 /* ---------------- Masthead ---------------- */
 function renderMast() {
   const phase = state.phase, cd = countdown();
-  const status = phase === 'open' ? `Markets open \u00b7 lock in ${cd}` : phase === 'live' ? 'Markets locked \u00b7 live' : `Week ${B.week} final`;
+  const status = phase === 'open' ? `Markets open \u00b7 lock in ${cd}` : phase === 'live' ? 'Markets locked' : `Week ${B.week} final`;
   $('#bkStatus').innerHTML = `<i aria-hidden="true"></i>${esc(status)}`;
   $('#bkStatus').dataset.phase = phase;
   const c = state.card ? E.cardCounts(state.card.ids) : E.cardCounts(state.ids);
-  $('#bkWalletCard').textContent = (state.card ? 'Locked \u2713' : `${c.total} / 6`) + (state.parlay ? ' +P' : '');
+  $('#bkWalletCard').textContent = (state.card ? 'Locked \u2713' : `${c.total} / ${size}`) + (state.parlay ? ' +P' : '');
   const carl = E.bankrollLedger(B, 'carl', state.results), holly = E.bankrollLedger(B, 'holly', state.results);
   $('#bkWalletCarl').textContent = money(carl.current); $('#bkWalletHolly').textContent = money(holly.current);
-  $('#bkEdition').textContent = `${B.season} season · Week ${B.week}`;
+  $('#bkEdition').textContent = `WEEK ${B.week}  /  ${markets[0]?.nextUp ? "PLAYOFFS" : B.season}`;
   for (const [led, id] of [[carl,'#bkCarlDetail'],[holly,'#bkAnitaDetail']]) {
     const el=$(id), pnl=led.lastWeekPnl;
     const lastSettled=led.weeks.filter(w=>w.status==='settled').at(-1);
@@ -748,10 +765,11 @@ function renderMast() {
   const me=whoAmI(), rows=E.leaderboardWithMovement(LB(),state.results).rows;
   const rank=rows.find(r=>r.ownerId===me), entry=state.card;
   const pending=entry ? entry.ids.filter(id=>{const sel=E.ticketSelection(B,id,entry);return !sel||E.settle(sel,B.leagueChallenge.stake,state.results).status==='pending'}).length : null;
-  const title=entry ? (pending ? `Week ${B.week} card submitted` : `Week ${B.week} card graded`) : `Week ${B.week}: ${c.total} of 6 picks selected`;
-  const saved=entry ? storageNote(entry,'card') : (state.phase==='open'?'Choose 3 moneylines and 3 spreads, then submit your card.':'Markets are locked. View results or your saved card.');
+  const title=entry ? (pending ? `Week ${B.week} card submitted` : `Week ${B.week} card graded`) : `Week ${B.week}: ${c.total} of ${size} picks selected`;
+  const saved=entry ? storageNote(entry,'card') : (state.phase==='open'?`Choose ${format}, then submit your card.`:'Markets are locked. View results or your saved card.');
   const standing=rank&&rank.risked ? ` Season rank #${rank.rank} · ${money(rank.profit,{sign:true})} card profit.` : '';
   const host=$('#bkPersonal');
+  host.hidden = !entry && !standing;
   host.innerHTML=`<div><span class="n-label">${me?esc(owner(me).name)+"’S SPORTSBOOK":'YOUR SPORTSBOOK'}</span><h2>${title}</h2><p>${esc(saved)}${entry&&pending?' '+pending+' picks awaiting settlement.':''}${standing}</p></div><a class="n-action" href="#${entry?'my-card':state.phase==='open'?'board':'results'}">${entry?'View my card':state.phase==='open'?'Build my card':'View results'} ↗</a>`;
 
 }
@@ -797,7 +815,7 @@ async function refreshStatus() {
   if (state.tab === 'board') { const el = $('.bk-subs'); if (el) el.outerHTML = submissionsHTML(); else renderBoard(); }
 }
 async function loadSubmissions() {
-  if (!cloudOn()) return;
+  if (!state.cloud?.ok) return;
   const weeks = [...new Set((B.markets || []).map(m => Number(m.week)))]
     .filter(w => w < Number(B.week) || (w === Number(B.week) && state.phase !== 'open'));
   const history = state.cloud.history || (state.cloud.history = {});
@@ -839,6 +857,14 @@ async function bootCloud() {
   if (!C) return;
   const ok = await C.ready();
   if (!ok) { state.cloud = { ok: false }; renderAll(); return; }
+  // A missing server deadline rejects shared entries. Keep device receipts usable.
+  let deadline;
+  try { deadline = await C.lockAt(B.season, B.week); } catch (_) {}
+  if (deadline !== Date.parse(B.lockAt)) {
+    state.cloud = { ok: true, linked: null, deviceOnly: true };
+    await loadSubmissions();
+    renderAll(); return;
+  }
   state.cloud = { ok: true, linked: C.linkedOwner(B.season), status: null, subs: null };
   try {
     if (state.cloud.linked && !(await C.verifyLink(B.season, B.week, state.cloud.linked))) { state.cloud.linked = null; toast('Your league code changed. Sign in again with the new one.'); }
@@ -864,7 +890,7 @@ function renderCommish() {
   const active = Object.values(window.CTE_LEAGUE_DATA.owners).filter(o => o.status === 'active').sort((a, b) => a.name.localeCompare(b.name));
   const codes = state.commishCodes || {}, st = (state.cloud && state.cloud.status) || {};
   host.innerHTML = `<div class="bk-head"><h2>Commissioner</h2><p>League codes and lock time for shared picks</p></div>
-    ${state.cloud === null ? '<p class="bk-note">Connecting to the Sportsbook database\u2026</p>' : !cloudOn() ? `<div class="bk-empty"><strong>The Sportsbook database isn't reachable.</strong>Check firebase-config.js and the database rules in SPORTSBOOK.md.</div>` : `
+    ${state.cloud === null ? '<p class="bk-note">Connecting to the Sportsbook database\u2026</p>' : !state.cloud.ok ? `<div class="bk-empty"><strong>The Sportsbook database isn't reachable.</strong>Check firebase-config.js and the database rules in SPORTSBOOK.md.</div>` : `
     <div class="bk-commish">
       <p class="bk-note">This device's ID: <code>${esc(C.uid || '')}</code> \u2014 it must be the commissioner ID in the database rules.</p>
       <p class="bk-note">Week ${B.week} locks ${esc(lockLabel())}. Send the lock time to the database each week so late picks are rejected.</p>
@@ -874,7 +900,7 @@ function renderCommish() {
     </div>`}`;
 }
 async function commishAction(action, btn) {
-  if (!cloudOn()) return;
+  if (!state.cloud?.ok) return;
   const active = Object.values(window.CTE_LEAGUE_DATA.owners).filter(o => o.status === 'active');
   const lockMs = E.lockTime(B);
   try {
@@ -884,6 +910,7 @@ async function commishAction(action, btn) {
     if (action === 'codes') { if (!confirm('Make new codes for all owners? Everyone will need to sign in again.')) return; active.forEach(o => { codes[o.id] = C.generateCode(); }); }
     else if (action.startsWith('reset:')) { const id = action.slice(6); if (!confirm(`Make a new code for ${owner(id).name}?`)) return; codes[id] = C.generateCode(); }
     await C.commissionerSetup(B.season, B.week, lockMs, codes);
+    if (state.cloud.deviceOnly) await bootCloud();
     state.commishCodes = { ...(state.commishCodes || {}), ...codes };
     toast(Object.keys(codes).length ? 'Codes saved. Send them out privately.' : `Week ${B.week} lock time saved.`);
     renderCommish();

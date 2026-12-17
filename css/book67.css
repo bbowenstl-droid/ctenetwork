@@ -1,0 +1,92 @@
+/* Channel 67 Sports • odds desk */
+#book67{--pool:#091931;--tile:#132a4a;--ice:#83d9ff;--mint:#77f0c6;--rule:#314c70}
+#book67 .bk-main{--bk-sel:var(--mint);--bk-sel-ink:var(--pool);--bk-s1:var(--pool);--bk-s2:var(--tile);--bk-line:var(--rule);--bk-mute:#b7cbe4}
+#book67 [hidden]{display:none!important}
+#book67 .bk-mast{margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:24px 28px;background:repeating-linear-gradient(116deg,transparent 0 11px,#fff1 11px 12px) right/33% 100% no-repeat,linear-gradient(116deg,#09276c,#174ee2 66%,#052455 66%);border-bottom:4px solid var(--ice)}
+#book67 #bkTitle{font:italic 1000 clamp(40px,5.1vw,74px)/1 var(--g-display);letter-spacing:-.045em}
+#book67 .bk-mast-meta{margin:0 0 9px;font-weight:750;gap:10px}
+#book67 #bkStatus{display:inline-flex;gap:6px;align-items:center}
+#book67 #bkStatus i{display:block;width:7px;height:7px;border-radius:50%;background:var(--mint)}
+#book67 #bkStatus:not([data-phase=open]) i{background:#fff}
+#book67 .bk-tagline{letter-spacing:.12em;margin:8px 0 0;font-size:11px}
+#book67 .ticket67{background:var(--pool);color:white;padding:16px 20px;text-decoration:none;font-weight:700;border:1px solid #7a9bdc;border-radius:6px}
+#book67 .ticket67 strong{color:var(--mint);margin:0 8px}
+#book67 .bk-personal{padding:14px 18px}
+#book67 .bk-personal h2{font-size:17px}
+#book67 .c67-tabs{margin:0 0 16px;background:var(--pool);border:0}
+#book67 .bk-tabs{background:transparent;gap:0;padding:0}
+#book67 .bk-tab{padding:16px 18px;border:0;border-bottom:3px solid transparent;border-radius:0}
+#book67 .bk-tab[aria-selected=true]{color:white;background:#18376b;border-color:var(--mint)}
+#book67 .bk-layout{gap:16px}
+#book67 :is(.bk-panel,.bk-board,.bk-slip-aside,.bk-slip){background:var(--pool)}
+#book67 :is(.bk-panel,.bk-slip-aside){border-radius:9px;padding:20px}
+#book67 .bk-slip-aside{padding:0;border-top:4px solid var(--mint)}
+#book67 .bk-head{margin:0 0 14px;align-items:center}
+#book67 .bk-head h2{font:italic 900 28px/1.1 var(--g-display);text-transform:uppercase}
+#book67 .bk-head p{color:#c9dbf6}
+#book67 .bk-mode{border:1px solid var(--rule);background:var(--tile);padding:3px;border-radius:7px;margin:0 0 14px}
+#book67 .bk-mode button{border-radius:5px}
+#book67 .bk-mode button[aria-pressed=true]{background:#204fca;color:white}
+#book67 .bk-board{gap:16px}
+#book67 .bk-market{border:1px solid var(--rule);background:var(--tile);border-radius:8px;overflow:hidden}
+#book67 .bk-market-top{background:#203e67;color:white;padding:11px 16px}
+#book67 .bk-market-top b{color:#d6e8ff}
+#book67 .bk-grid{background:transparent;grid-template-columns:minmax(0,1fr) 23% 23%;padding:12px 16px}
+#book67 .bk-colhead{color:#bacfeb;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#book67 .bk-colhead:first-child{text-align:left}
+#book67 .bk-team{gap:9px}
+.seed67{color:var(--ice);font:italic 800 20px/1 var(--g-display)}
+#book67 .bk-team-name{font-size:18px}
+#book67 .bk-team-sub{color:#b3c9e6;font:12px/1.5 sans-serif}
+#book67 .bk-odds{background:#0a1d39;color:var(--ice);border:1px solid #40679a;border-radius:6px}
+#book67 .bk-odds strong{font-size:18px}
+#book67 .bk-odds:enabled:hover{border-color:var(--mint)}
+#book67 :is(.bk-odds[aria-pressed=true],.bk-pill,.bk-cta:not(.is-quiet)){background:var(--mint);border-color:var(--mint);color:var(--pool)}
+#book67 .bk-odds[aria-pressed=true] :is(small,strong){color:var(--pool)}
+#book67 .bk-odds:disabled:not([aria-pressed=true]){background:transparent;border-style:dashed}
+.edge67,.picks67{margin:4px 16px 14px}
+.edge67 div,.picks67,.picks67 span{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#bbd0eb;font-size:12px}
+.edge67 b,.picks67 b{color:white}
+.edge67 i{display:block;margin-top:7px;height:5px;background:linear-gradient(to right,#529bff var(--share),transparent var(--share) calc(var(--share) + 3px),var(--mint) 0)}
+.picks67{border-top:1px solid var(--rule);padding-top:12px}
+.picks67 img{width:32px;height:32px;object-fit:cover;border-radius:50%;background:#254872}
+#book67 .bk-market-foot{background:#0e2340;padding:4px 16px}
+#book67 .bk-more{color:var(--ice);min-height:40px}
+#book67 :is(.bk-block,.bk-pcard,.bk-duel,.bk-receipt,.bk-empty,.bk-tug,.bk-lb-row,.bk-result){background:var(--tile);border-radius:7px;border-color:var(--rule)}
+#book67 .bk-delta.is-down{color:#ffbcbf}
+#book67 .ledger67{background:var(--pool);color:#d7e7ff;margin:16px 0 0;padding:14px 16px;font-size:13px;line-height:1.6;border-radius:6px}
+.ledger67 summary{cursor:pointer;font-weight:700}
+#book67 .bk-wallet{grid-template-columns:1fr 1fr;margin-top:10px}
+#book67 .bk-wallet .bk-wallet-cell{display:block;grid-column:auto;background:var(--tile)}
+@media(max-width:820px){
+ #book67 .bk-main{padding:8px 10px 112px!important}
+ #book67 .bk-mast{padding:16px;position:relative}
+ #book67 #bkTitle{font-size:clamp(30px,10.6vw,48px)}
+ #book67 .ticket67{display:none}
+ #book67 .bk-mast-meta{font-size:11px}
+ #book67 .c67-tabs{margin:0 0 10px}
+ #book67 .c67-tabs button,#book67 .bk-tab b{display:none}
+ #book67 .bk-tabs{display:flex;justify-content:space-evenly}
+ #book67 .bk-tab{padding:14px 2px;font-size:clamp(10px,2.95vw,14px)}
+ #book67 .bk-panel{padding:10px}
+ #book67 .bk-head{gap:4px;margin:4px 2px 12px}
+ #book67 .bk-head h2{font-size:23px}
+ #book67 .bk-market-top,#book67 .bk-grid,#book67 .bk-market-foot{padding-inline:10px}
+ #book67 .bk-market-top{font-size:11px;flex-wrap:wrap;gap:4px}
+ #book67 .bk-grid{gap:6px;grid-template-columns:minmax(0,1fr) 22% 23%}
+ #book67 .bk-colhead{font-size:10px;letter-spacing:0}
+ #book67 .bk-team{gap:5px;flex-wrap:wrap}
+ #book67 .bk-team-text{max-width:calc(100% - 28px)}
+ #book67 .bk-fav{display:none}
+ #book67 .bk-team-name,.seed67,#book67 .bk-odds strong{font-size:15px}
+ #book67 .bk-odds{padding:4px}
+ #book67 .bk-score{margin:0}
+ .edge67,.picks67{margin:4px 10px 10px}
+ .picks67 span{display:grid;grid-template-columns:auto 1fr;gap:2px 6px}
+ .picks67 img{grid-row:span 2;width:28px;height:28px}
+ .edge67 div,.picks67 span{font-size:11px}
+}
+#book67 .bk-head{background:transparent}
+#book67 .bk-slip>.bk-note{padding:0 18px 14px}
+#book67 .bk-cta:disabled{color:#b3c5dc;background:#263c59;border-color:transparent}
+#book67 .bk-tab:focus-visible,#book67 button:focus-visible{outline:2px solid white;outline-offset:-3px}
