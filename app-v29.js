@@ -8,7 +8,7 @@ const CTE_SITE={
   {label:'Home',pages:[['league.html','League home']]},
   {label:'Standings',pages:[['standings.html','Standings'],['playoff-war-room.html','Playoffs'],['calendar.html','Key dates']]},
   {label:'Teams',pages:[['teams.html','All teams'],['head-to-head.html','Head to head'],['rivalries.html','Rivalries']]},
-  {label:'Moves',pages:[['transactions.html','Transactions']]},
+  {label:'Moves',pages:[['transactions.html','Transactions'],['timeline.html','Timeline']]},
   {label:'Draft',pages:[['draft-central.html','Rookie draft'],['draft-capital.html','Future picks']]},
   {label:'History',pages:[['state-of-the-union.html','State of the Union'],['records.html','Record book'],['trophy-room.html','Trophy room'],['history-lab.html','History lab']]},
   {label:'Lounge',pages:[['league-lounge.html','League Lounge']]},

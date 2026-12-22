@@ -1,3 +1,11 @@
+# Channel 67 broadcast package (Dec 2026)
+
+- **Matchup open** on every matchup page: a TV-style intro that plays once, skips on tap and settles into the live score.
+- **Living bracket** on Playoffs, with each team's road to the title. **Champion reveal** the first time a phone visits after the title game is final.
+- **Trophy room** in 3D, with print files. **Timeline** (under Moves): every trade and every week of standings.
+- **Twelve original crests** replace profile photos. New story art, page wipe and score hit.
+- Details: `docs/cte-network-2/DESIGN_SYSTEM.md`, "Broadcast kit".
+
 # CTE Network — League Lounge cleanup + Lounge tab (Dec 2026)
 
 - **League Lounge:** plain header, post box on top, newest posts first. Removed the old Google sign-in pick'em/polls section, so the league code is the only sign-in.

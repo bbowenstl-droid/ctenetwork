@@ -1,0 +1,53 @@
+/* Channel 67 broadcast kit: crests, story art, page wipe and the score hit. Loaded after c67.css on every page.
+ * One rule: a hard line at the lean of the 67 logo (8 degrees). Nothing glows, nothing floats. */
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition{background:#173cac}
+ ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.36s;animation-timing-function:cubic-bezier(.65,0,.2,1);animation-fill-mode:both}
+ ::view-transition-old(root){animation-name:c67-out}
+ ::view-transition-new(root){animation-name:c67-in;animation-delay:.07s}
+}
+@keyframes c67-out{from{clip-path:polygon(0 0,200% 0,200% 100%,-30vh 100%)}to{clip-path:polygon(calc(100% + 30vh) 0,300% 0,300% 100%,calc(100% + 1px) 100%)}}
+@keyframes c67-in{from{clip-path:polygon(-60vw 0,0 0,-15vh 100%,-60vw 100%)}to{clip-path:polygon(-60vw 0,calc(100% + 15vh) 0,100% 100%,-60vw 100%)}}
+
+/* crest tile */
+html body .g-avatar.is-crest{position:relative;display:inline-grid;place-items:center;flex:none;overflow:visible;border-radius:0;background:none;box-shadow:none}
+html body .g-avatar.is-crest::before{content:"";position:absolute;inset:4% 0;background:var(--team);transform:skewX(-8deg)}
+.g-avatar.is-crest .crest{position:relative;width:104%;height:104%;overflow:visible}
+.g-avatar--xl.is-crest .crest{width:100%;height:100%}
+
+/* story art: two painted slabs and the line between them */
+.c7-art>span{background:var(--team);color:#0b0d12}
+.c7-art>span::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(11,13,18,.34) 0 1.1cqw,transparent 1.25cqw) 0 0/3.2cqw 3.2cqw;-webkit-mask-image:linear-gradient(98deg,transparent 45%,#000);mask-image:linear-gradient(98deg,transparent 45%,#000)}
+.c7-art.n-2>span:last-child::before{-webkit-mask-image:linear-gradient(-82deg,transparent 45%,#000);mask-image:linear-gradient(-82deg,transparent 45%,#000)}
+.c7-art.n-2>span:first-child{margin-right:-4.4cqw;clip-path:polygon(0 0,100% 0,96% 22%,97.5% 31%,90% 52%,93% 60%,86% 100%,0 100%)}
+.c7-art.n-2>span:last-child{margin-left:-4.4cqw;padding-left:7cqw;clip-path:polygon(16% 0,100% 0,100% 100%,2% 100%,9% 60%,6% 52%,13.5% 31%,12% 22%)}
+.c7-art{background:#0b0d12}
+.c7-art .crest{position:absolute;right:-3cqw;top:-2cqw;width:37cqw;height:37cqw}
+.c7-art.n-1 .crest{right:4cqw;top:50%;height:88%;width:auto;aspect-ratio:1;transform:translateY(-50%)}
+.c7-art.n-2>span:first-child .crest{right:5cqw}
+.c7-art.is-lead .crest{width:31cqw;height:31cqw;top:-1cqw}
+.c7-art.is-lead.n-1 .crest{width:auto}
+.c7-art b{z-index:1;color:#fbf4e2;font-style:italic;text-transform:uppercase;text-shadow:none;-webkit-text-stroke:.16em #0b0d12;paint-order:stroke fill;line-height:.86}
+.c7-art em{z-index:1;color:#0b0d12;font-style:italic;-webkit-text-stroke:.16em var(--team);paint-order:stroke fill;font-variant-numeric:tabular-nums}
+.c7-row .c7-art .crest,.c7-card .c7-art .crest{width:46cqw;height:46cqw;top:4cqw;right:-4cqw}
+.c7-row .c7-art.n-2>span:first-child .crest,.c7-card .c7-art.n-2>span:first-child .crest{right:3cqw}
+.c7-row .c7-art.n-1 .crest,.c7-card .c7-art.n-1 .crest{width:auto;height:72%;top:44%}
+
+/* score hit: a slab in the team colour drives through the number, digits land behind it */
+@media(prefers-reduced-motion:no-preference){
+ .g-bump{position:relative;display:inline-block;animation:c67-land .42s cubic-bezier(.2,1.4,.4,1) .12s both!important}
+ .g-bump::after{content:"";position:absolute;inset:-14% -8%;background:var(--team,#173cac);transform-origin:0 50%;animation:c67-slab .46s cubic-bezier(.7,0,.2,1) both;pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){.g-bump{animation:none!important}}
+@keyframes c67-slab{0%{clip-path:polygon(0 0,0 0,0 100%,0 100%)}45%{clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}55%{clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}100%{clip-path:polygon(100% 0,100% 0,100% 100%,100% 100%)}}
+@keyframes c67-land{from{transform:scale(1.14)}to{transform:none}}
+
+/* team directory and owner page */
+.team-card-top .g-avatar.is-crest{width:84px;height:84px;margin:0 6px 0 0}
+.profile-hero.has-crest>.g-avatar.is-crest{width:clamp(104px,15vw,170px);height:clamp(104px,15vw,170px);margin:4px 14px 4px 10px;align-self:center}
+@media(max-width:640px){.profile-hero.has-crest>.g-avatar.is-crest{margin:0 0 14px 8px;align-self:start}}
+html body .profile-hero.has-crest{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center;gap:20px}
+@media(max-width:640px){html body .profile-hero.has-crest{grid-template-columns:minmax(0,1fr)!important}}
+.c7-row .c7-art em,.c7-card .c7-art em{display:none}
+.c7-row .c7-art b,.c7-card .c7-art b{font-size:10.5cqw!important}

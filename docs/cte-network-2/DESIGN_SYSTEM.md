@@ -94,3 +94,11 @@ Real team/owner imagery and verified league artifacts take priority. Major featu
 - 320, 375, 390, 430, 768, 1280px viewport checks (axe + overflow), via `tools/qa/sleeper-fixtures.cjs` when Sleeper is unreachable.
 - Reduced motion and high zoom.
 - No light-shell surface left behind on a themed page (white panels, grey-on-black text).
+
+## Broadcast kit (2026-12-22)
+Supersedes the Motion section above for new work.
+- **The line**: 8 degree lean (`tan 8deg = .1405`). Matchups, bracket roads, page wipe, score hit, story art and timeline slabs all use it.
+- **Surfaces**: flat team colour, one tone-on-tone pattern per franchise (`PATTERN` in `js/cte-stage.js`), ink `#0b0d12` outlines, bone `#fbf4e2` type.
+- **Type**: Barlow Condensed 800 italic, uppercase for names, bone fill with an ink edge.
+- **Motion**: things arrive fast, hit, overshoot once and stop. Slams take 130 to 150 ms, the line travels in about 300 ms, a page wipe takes 360 ms. Every sequence is drawn from a clock (`draw(t)`) so any frame can be inspected.
+- **Files**: `css/cte-broadcast.css` (every page), `cte-stage.css` (matchup), `cte-bracket.css` (bracket and reveal), `cte-trophy-case.css`, `cte-timeline.css`.

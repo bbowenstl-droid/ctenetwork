@@ -14,7 +14,17 @@
     return '<article class="g-trophy g-trophy--' + t.key + '" style="--team:' + T.color(t.owner) + '"><div class="g-trophy-icon">' + ICON[t.key] + '</div><p class="g-kicker">' + year + ' · ' + esc(t.title) + '</p><h3>' + link(t.owner, T.avatar(t.owner, { size: 'lg' }) + '<span>' + esc(person(t.owner)) + '</span>') + '</h3><p>' + fill(t.detail) + '</p><small>' + esc(t.basis) + '</small></article>';
   }
   const honor = h => '<li style="--team:' + T.color(h.owner) + '"><span>' + esc(h.title) + '</span><strong>' + T.avatar(h.owner, { size: 'sm' }) + esc(person(h.owner)) + '</strong><small>' + fill(h.detail) + '</small></li>';
+  /** What stands in the 3D case: every trophy won, and the one still up for grabs. */
+  function shelf(seasons) {
+    const plain = t => t.replace(/\{(\w+)\}/g, (_, id) => UI.owner(id).name), SHORT = { champion: 'Champion', 'toilet-bowl': 'Toilet Bowl', 'last-place': 'Last Place' }, out = [];
+    for (const s of seasons.slice().reverse()) {
+      if (!s.complete) { const b = window.CTE_CALENDAR?.seasons?.[s.season]?.week1Sunday; let when = ''; if (b) { const d = new Date(b + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7 * 16); when = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); } out.push({ season: s.season, key: 'champion', title: 'CTE Champion', short: 'Champion', owner: null, when, front: when ? 'Decided ' + when : '', backLines: ['Reserved for', 'The trash talk', ''], detail: 'Nobody’s name is on it yet' }); }
+      else for (const t of s.trophies) { const score = plain(t.detail).match(/(\d+\.\d\d–\d+\.\d\d) over (\w+)/); out.push({ season: s.season, key: t.key, title: t.title.replace(' Trophy', ''), short: SHORT[t.key], owner: t.owner, front: score ? '' : plain(t.detail).split(' · ')[0], detail: plain(t.detail), basis: t.basis, backLines: score ? ['Beat ' + score[2], score[1], 'Championship game'] : t.key === 'last-place' ? ['Finished', plain(t.detail).split(' · ')[0], plain(t.detail).split(' · ')[1] || ''] : ['Last in the', 'Consolation bracket', ''] }); }
+    }
+    return out;
+  }
   function render(seasons) {
+    window.CTE_TrophyCase?.mount($('trophyCase'), shelf(seasons));
     const done = seasons.filter(s => s.complete), live = seasons.filter(s => !s.complete);
     $('trophySeasons').innerHTML = [...live, ...done.slice().reverse()].map(s => '<section class="g-season" aria-labelledby="season' + s.season + '"><header class="g-season-head"><h2 id="season' + s.season + '">' + s.season + '</h2><span class="g-tag ' + (s.complete ? 'is-final' : 'is-live') + '">' + (s.complete ? 'In the books' : '<i aria-hidden="true"></i>Season in progress') + '</span></header>' +
       (s.complete ? '<div class="g-trophy-grid">' + s.trophies.map(t => trophy(t, s.season)).join('') + '</div>' : '<p class="g-season-note">The ' + s.season + ' hardware is handed out after the championship game. These are the races as they stand through the last completed week.</p>') +

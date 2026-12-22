@@ -35,3 +35,10 @@ Real iPhone Safari, full device/accessibility/performance checks, and deployed i
 4. Merge the final release PR only when gates pass. Do not separately deploy stacked draft PRs.
 5. Verify the resulting Pages workflow and live pages, including asset loading under `/ctenetwork/`.
 6. Roll back by reverting the release merge through a new commit and verifying the Pages redeployment. Never force-push main. Backend rollback is separate: preserve a verified copy of existing database rules and avoid destructive schema migrations.
+
+## Broadcast features (2026-12-22)
+- New stories need nothing extra: story art picks its crests from the owners named in the story.
+- New season: update `data/league-data.js` and `data/cte-calendar.js` as before. The matchup page, bracket, timeline and trophy case follow. The reveal re-arms per season.
+- New franchise or name: add a crest function and tones in `js/cte-crests.js`. Without one, a lettered plate is used.
+- Inspect frames: `__stage.seek(ms)`, `__bracket.seek(ms)`, `__champ.seek(ms)`, `__tl.go(step, ms)`, `__case.pose(y, x)` in the console.
+- Tests: `tests/components/matchup-open.test.cjs`, `tests/components/timeline.test.cjs`. The second one fails if sample data reaches the site.

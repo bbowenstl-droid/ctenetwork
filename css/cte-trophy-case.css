@@ -1,0 +1,20 @@
+.tc{margin:0 0 34px}
+.tc-stage{position:relative;height:min(560px,62svh);min-height:400px;overflow:hidden;background:var(--team);color:#0b0d12;font:italic 800 20px/1 Barlow67,"Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+.tc-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tc-gl{touch-action:pan-y;cursor:grab}.tc-gl:active{cursor:grabbing}.tc-gl:focus-visible{outline:4px solid #fff;outline-offset:-6px}
+.tc-flat{position:absolute;inset:14% 0;display:grid;place-items:center}.tc-flat[hidden]{display:none}.tc-flat svg{height:100%;max-width:80%}
+.tc-words{position:absolute;left:0;top:0;padding:16px 18px;pointer-events:none}
+.tc-stage p{margin:0;color:#0b0d12;line-height:1;letter-spacing:0}
+.tc-kind{display:inline-block;padding:.32em .5em .24em;background:#0b0d12;color:#fbf4e2!important;font-size:17px}
+.tc-name{margin-top:9px!important;font-size:clamp(54px,9vw,104px);line-height:.82!important;color:#fbf4e2!important;-webkit-text-stroke:.13em #0b0d12;paint-order:stroke fill;text-shadow:.018em .035em 0 #0b0d12,.035em .07em 0 #0b0d12,.05em .1em 0 #0b0d12}
+.tc-hint{position:absolute;right:0;bottom:0;padding:9px 12px 8px;background:#0b0d12;color:#fff!important;font:600 13px/1 Geist,-apple-system,"Segoe UI",Arial,sans-serif!important;text-transform:none;pointer-events:none;visibility:hidden}
+.tc-info{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:14px 16px;background:#15181f}
+.tc-info p{flex:1 1 280px;margin:0;color:#f4f1ea;font-size:16px;line-height:1.45}
+.tc-info button{min-height:44px;padding:0 16px;border:0;border-radius:0;background:#e6b84a;color:#171204;font:700 15px/1 Geist,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.tc-tabs{display:flex;gap:3px;margin-top:3px;overflow-x:auto;scrollbar-width:none}
+.tc-tabs button{flex:1 0 176px;display:flex;align-items:center;gap:14px;min-height:74px;padding:10px 14px 10px 18px;border:0;border-bottom:6px solid transparent;border-radius:0;background:#15181f;color:#c9ced7;font:500 14px/1.35 Geist,-apple-system,"Segoe UI",Arial,sans-serif;text-align:left;cursor:pointer}
+.tc-tabs button b{display:block;color:#fff;font-weight:700}
+.tc-tabs button .g-avatar.is-crest{width:46px;height:46px}
+.tc-tabs button[aria-pressed=true]{border-color:var(--team);background:#20242d}
+.tc-tabs button:focus-visible,.tc-info button:focus-visible{outline:3px solid #f6d57a;outline-offset:-4px}
+@media(max-width:759px){html body.c7 .tc{margin:0 calc(var(--c7-pad)*-1) 28px}.tc-stage{height:58svh}.tc-name{font-size:50px}.tc-kind{font-size:15px}}

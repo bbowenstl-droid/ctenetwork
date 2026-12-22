@@ -34,7 +34,7 @@
   }
   /** Story picture: the owners the story is about, in their team colors. Sleeper's stock robots are skipped. */
   const STOCK = /avatar_default|b3338675f635c2c1f42b469621d38ec6|578c6b253dd7b4bab45382e1af102204|e7af4deab0289b4f5505646424895246/;
-  const photo = id => { const src = T?.avatarSrc(id); return src && !STOCK.test(src) ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">` : ''; };
+  const photo = id => { const mark = T?.franchiseOf(id); if (window.CTE_Crests?.has(mark)) return window.CTE_Crests.use(mark); const src = T?.avatarSrc(id); return src && !STOCK.test(src) ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">` : ''; };
   function art(s, size = '') {
     const who = K.leadCast(s).slice(0, 2);
     if (!who.length) return `<span class="c7-art ${size} is-plain" aria-hidden="true"><i>67</i></span>`;

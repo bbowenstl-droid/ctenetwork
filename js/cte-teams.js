@@ -48,7 +48,7 @@
     cache = next;
     try { root.localStorage.setItem(KEY, JSON.stringify(next)); } catch (_) {}
     // Avatars drawn before Sleeper answered get their photo now.
-    for (const el of root.document?.querySelectorAll?.('.g-avatar[data-owner]') || []) {
+    for (const el of root.document?.querySelectorAll?.('.g-avatar[data-owner]:not(.is-crest)') || []) {
       const src = next[el.dataset.owner]?.avatar;
       if (src && !el.querySelector('img')) el.insertAdjacentHTML('beforeend', '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" width="40" height="40">');
     }
@@ -57,8 +57,10 @@
   function teamName(id) { return read()[id]?.team || data().owners?.[id]?.currentTeamName || ''; }
   function avatarSrc(id) { return read()[id]?.avatar || null; }
 
-  /** Avatar markup: team-coloured ring, initials underneath, photo on top when known. Decorative. */
+  /** Team mark: the franchise crest on its own colour. Falls back to ring, initials and photo if the crest file is missing. Decorative. */
   function avatar(id, opts = {}) {
+    const mark = franchiseOf(id);
+    if (root.CTE_Crests?.has(mark)) return '<span class="g-avatar is-crest' + (opts.size ? ' g-avatar--' + esc(opts.size) : '') + '" style="--team:' + color(id) + '" data-owner="' + esc(id) + '" aria-hidden="true">' + root.CTE_Crests.use(mark) + '</span>';
     const src = avatarSrc(id), size = opts.size ? ' g-avatar--' + esc(opts.size) : '';
     return '<span class="g-avatar' + size + '" style="--team:' + color(id) + '" data-owner="' + esc(id) + '" aria-hidden="true"><span>' + esc(initials(id)) + '</span>' +
       (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" width="40" height="40">' : '') + '</span>';
