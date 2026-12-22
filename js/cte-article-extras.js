@@ -1,7 +1,7 @@
 /* CTE Network — story page extras (Dec 2026).
  * - "In this story": avatar chips for the owners a story is about, linking to their pages.
  * - Recap headings written as "Brendan 139.70, Isaiah 138.82 | Headline" become a score strip.
- * - Comments sit right under the story; "More from CTE Network" follows, favouring stories
+ * - Comments sit right under the story; "More from Channel 67" follows, favouring stories
  *   about the same owners.
  * Owners come from the story text (CTE_StoryKit), not hand-entered lists.
  * Pure presentation: no data is fetched and no numbers are changed.
@@ -58,8 +58,8 @@
       .map(s => ({ s, shared: leadCast(s).filter(o => set.has(o)).length }))
       .sort((x, y) => y.shared - x.shared || y.s.date.localeCompare(x.s.date)).slice(0, 4).map(x => x.s);
     const date = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    rel.innerHTML = '<div class="n-section-head"><h2 id="relatedHeading">More from CTE Network</h2><a href="news.html">All stories</a></div><div class="n-related-grid ax-related">' +
-      pick.map(s => '<a href="article.html?id=' + encodeURIComponent(s.id) + '"><span class="ax-rel-meta">' + esc(s.category) + ' · ' + esc(date(s.date)) + '</span><strong>' + esc(s.title) + '</strong><span class="ax-rel-faces">' + leadCast(s).map(o => avatar(o, 'sm')).join('') + '</span></a>').join('') + '</div>';
+    rel.innerHTML = '<div class="n-section-head"><h2 id="relatedHeading">More from Channel 67</h2><a href="news.html">All stories</a></div><div class="n-related-grid ax-related">' +
+      pick.map(s => '<a href="article.html?id=' + encodeURIComponent(s.id) + '"><span class="ax-rel-meta">' + esc(s.category) + ' · ' + esc(date(s.date)) + '</span><strong>' + esc(window.CTE_StoryKit ? CTE_StoryKit.clean(s.title) : s.title) + '</strong><span class="ax-rel-faces">' + leadCast(s).map(o => avatar(o, 'sm')).join('') + '</span></a>').join('') + '</div>';
     (talk || article).after(rel);
   }
 })();

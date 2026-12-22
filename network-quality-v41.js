@@ -28,13 +28,8 @@ const article=document.getElementById('article');
 if(article&&article.querySelector('.article-header')){
  const story=(window.CTE_NEWS||[]).find(s=>s.id===new URLSearchParams(location.search).get('id'));
  if(story){
-  const name=story.author||'CTE Bot',carl=/carl/i.test(name),anita=/anita|holly/i.test(name),image=carl?'concussion-carl.webp':anita?'anita-headcheck.webp':null;
-  const header=article.querySelector('.article-header'),byline=document.createElement('div');byline.className='n-byline';
-  const authorLink=carl?'carl.html':anita?'anita.html':'news.html';
-  const date=new Date(story.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-  const minutes=Math.max(1,Math.ceil(article.textContent.trim().split(/\s+/).length/220));
-  byline.innerHTML=(image?`<img src="${image}" alt="" width="44" height="44">`:'<span class="n-author-mark" aria-hidden="true">CTE</span>')+`<div><a href="${authorLink}"><strong>${esc(anita?'Anita Headcheck':name)}</strong></a><span>${date} · ${minutes} min read</span></div>`;
-  header.querySelector('.news-meta')?.remove();header.append(byline);
+  const time=article.querySelector('.c7-byline time'),minutes=Math.max(1,Math.ceil(article.textContent.trim().split(/\s+/).length/220));
+  if(time)time.after(' · '+minutes+' min read');
   for(const table of article.querySelectorAll('.article-body table')){if(table.parentElement.classList.contains('n-table-scroll'))continue;const wrap=document.createElement('div');wrap.className='n-table-scroll';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','Article data table; scroll horizontally to see all columns');table.before(wrap);wrap.append(table)}
   const related=(window.CTE_NEWS||[]).filter(s=>s.id!==story.id).sort((a,b)=>Number(b.author===story.author)-Number(a.author===story.author)||b.date.localeCompare(a.date)).slice(0,3);
   const section=document.createElement('section');section.className='n-related';section.setAttribute('aria-labelledby','relatedHeading');section.innerHTML=`<div class="n-section-head"><h2 id="relatedHeading">Keep the receipts coming.</h2></div><div class="n-related-grid">${related.map(s=>`<a href="article.html?id=${encodeURIComponent(s.id)}"><span class="n-label">${esc(s.category)} · ${esc(s.date)}</span><h3>${esc(s.title)}</h3></a>`).join('')}</div>`;article.after(section);

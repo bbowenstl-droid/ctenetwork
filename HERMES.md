@@ -334,3 +334,15 @@ When asked for a briefing, prioritize useful information over lengthy explanatio
 
 When asked to perform work, perform it rather than only explaining how it could be done.
 
+
+
+## Site structure (December 2026)
+
+- Channel 67 Sports is the news site: `index.html` (front page), `news.html` (archive), `article.html`, `game-day.html`, `sportsbook.html`.
+- The CTE League is its own section inside it. `league.html` is its home page.
+- Navigation is defined once, in `CTE_SITE` at the top of `app-v29.js`. Shared styling is in `css/c67.css`.
+- To publish a story, add its `news-....js` script tag to `index.html`, `news.html` and `article.html`. The front page, archive, sections and columnist pages pick it up from there.
+- A story's section comes from its `category`: Recap, Preview / Playoff Picture, Power Rankings, Trade / Draft, or Sportsbook and columnist categories.
+- `carl.html` and `anita.html` forward to `news.html?by=carl` and `news.html?by=anita`. Do not add stories to them by hand.
+- Power rankings are published as stories. They are no longer copied into `standings.html`.
+- Write headlines in sentence case. Older all-caps headlines are converted when displayed.

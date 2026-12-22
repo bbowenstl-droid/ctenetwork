@@ -156,14 +156,6 @@ html .cte-explore th{color:#aab0ba}
 html .cte-explore .cte-notice{border-left:4px solid #e6b84a;background:#131519}
 html .cte-explore a{color:#e6b84a}
 html .cte-tree-event{border-left:3px solid #2a2e36}
-html #networkMenu .cte-nav-search label{color:var(--n-ink,#f4f1ea)}
-html #networkMenu .cte-nav-search input{border:1px solid var(--n-line,#2a2e36);background:var(--n-surface,#131519);color:var(--n-ink,#f4f1ea)}
-html #networkMenu .cte-nav-search input:focus-visible{outline:3px solid var(--n-red,#e6b84a)}
-html #networkMenu .cte-nav-empty{color:var(--n-muted,#aab0ba)}
-html #networkMenu .cte-nav-group h3{color:var(--n-muted,#aab0ba)}
-html #networkMenu .cte-nav-group-links a{color:var(--n-ink,#f4f1ea)}
-html #networkMenu .cte-nav-group-links a:hover,html #networkMenu .cte-nav-group-links a:focus-visible{background:var(--n-bg,#1a1d23)}
-html #networkMenu .cte-nav-group-links a[aria-current="page"]{background:var(--n-bg,#1a1d23);color:var(--n-red,#e6b84a);border-left:3px solid var(--n-red,#e6b84a)}
 html body:is(.n-app,html .n-legacy) :where(a,html button,html input,html select,html textarea,html [role="button"]):focus-visible{outline:3px solid var(--cte2-focus,#e6b84a)}
 html body:is(.n-app,html .n-legacy) :is(.n-footer,html .footer){color:#aab0ba}
 html body:is(.n-app,html .n-legacy) .n-navigation > :is(a,html button){color:#aab0ba}

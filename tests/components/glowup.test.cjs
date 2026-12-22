@@ -135,14 +135,15 @@ test('theme and page wiring', () => {
   for (const page of fs.readdirSync('.').filter(f => f.endsWith('.html'))) {
     const html = fs.readFileSync(page, 'utf8');
     if (!/<body class="n-(app|legacy)/.test(html)) continue;
+    if (/c7-article|c7-light|data-view="(?:front|news)"/.test(html.match(/<body[^>]*>/)[0])) { assert.ok(!html.includes('css/cte-theme.css'), page + ' is a light Channel 67 page'); continue; }
     const b = html.indexOf('css/cte-theme.css');
     assert.ok(b > 0 && html.split('css/cte-theme.css').length === 2, page + ' loads the theme bundle once');
     assert.ok(b > html.lastIndexOf('rel="stylesheet" href="taste-v40.css'), page + ' theme loads after the legacy stack');
     assert.doesNotMatch(html, /(href|src)="\/(?!\/)/, page + ' has a root-absolute path');
   }
-  assert.match(shell, /cteGlow\.before\(l\)/, 'late shell styles are inserted before the theme');
-  const home = fs.readFileSync('index.html', 'utf8');
+  assert.match(shell, /before\.before\(l\)/, 'late shell styles are inserted before the theme');
+  const home = fs.readFileSync('league.html', 'utf8');
   for (const id of ['cteGameDayStats', 'cteGameDayAlerts', 'cteGameDayNote', 'cteGameDayState', 'cteHomeNext', 'homeScores']) assert.match(home, new RegExp('id="' + id + '"'));
-  for (const href of ['head-to-head.html', 'trophy-room.html', 'calendar.html']) { assert.ok(home.includes('href="' + href + '"')); assert.equal((fs.readFileSync(href, 'utf8').match(/<h1[\s>]/g) || []).length, 1, href + ' has one h1'); }
+  for (const href of ['head-to-head.html', 'trophy-room.html', 'calendar.html']) { assert.equal((fs.readFileSync(href, 'utf8').match(/<h1[\s>]/g) || []).length, 1, href + ' has one h1'); }
   assert.match(fs.readFileSync('network-v29.js', 'utf8'), /CTE_GameDay\.render\(/);
 });

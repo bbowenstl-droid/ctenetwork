@@ -12,7 +12,23 @@
   const avatar = (id, size) => Teams() ? Teams().avatar(id, size ? { size } : {}) : '';
   const color = id => Teams() ? Teams().color(id) : '#e6b84a';
   const href = s => s.id === '2026-state-of-the-union' ? 'state-of-union.html' : 'article.html?id=' + encodeURIComponent(s.id);
-  const clean = t => String(t || '').replace(/^ANITA ON THE SIDELINE:\s*/i, '').replace(/^CARL'S RECEIPTS:\s*/i, '');
+  /* Older headlines were typed in capitals. Show them in title case, like every newer story. */
+  const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with', 'vs']);
+  const KEEP = new Set(['CTE', 'TNF', 'NFL', 'II', 'III', 'QB', 'RB', 'WR', 'TE']);
+  function headlineCase(t) {
+    const letters = t.replace(/[^A-Za-z]/g, '');
+    if (letters.length < 6 || letters.replace(/[^A-Z]/g, '').length / letters.length < .7) return t;
+    let first = true;
+    return t.split(/(\s+)/).map(w => {
+      if (/^\s*$/.test(w)) return w;
+      const bare = w.replace(/[^A-Za-z]/g, ''), low = w.toLowerCase(), start = first;
+      first = /[:.!?—]$/.test(w);
+      if (KEEP.has(bare)) return w;
+      if (!start && SMALL.has(bare.toLowerCase())) return low;
+      return low.replace(/(^|[-–(“"'‘])([a-z])/g, (m, a, b) => a === "'" && !/^'/.test(low) ? m : a + b.toUpperCase());
+    }).join('');
+  }
+  const clean = t => headlineCase(String(t || '').replace(/^ANITA ON THE SIDELINE:\s*/i, '').replace(/^CARL'S RECEIPTS:\s*/i, '').replace(/^(?:\p{Extended_Pictographic}\uFE0F?\s*)+/u, ''));
   const sorted = () => [...(root.CTE_NEWS || [])].sort((a, b) => b.date.localeCompare(a.date));
 
   function when(d) {
@@ -82,25 +98,6 @@
   }
   const faces = (s, n = 4) => `<span class="sk-faces">${leadCast(s).slice(0, n).map(id => avatar(id, 'sm')).join('')}</span>`;
 
-  root.CTE_StoryKit = { esc, href, clean, when, ownersIn: castOf, leadCast, mentions, isAbout, leadArt, byline, lead, faces, sorted, name, avatar };
+  root.CTE_StoryKit = { esc, href, clean, when, ownersIn: castOf, leadCast, mentions, isAbout, leadArt, byline, lead, faces, sorted, name, avatar, talent, talentImg };
 
-  // Newsroom: lead card in the same style, and owner faces on archive cards.
-  if (root.document?.body?.dataset.view === 'news' && !root.document.body.dataset.author) {
-    const run = () => {
-      const s = sorted()[0], host = document.getElementById('newsLead');
-      if (s && host) { host.classList.add('fp-lead'); host.classList.remove('n-cover'); host.innerHTML = lead(s, 'h2'); }
-      const grid = document.getElementById('newsGrid'); if (!grid) return;
-      const byId = Object.fromEntries(sorted().map(x => [x.id, x]));
-      const decorate = () => {
-        for (const card of grid.querySelectorAll('a.n-news-card:not([data-faces])')) {
-          card.dataset.faces = '1';
-          const id = new URL(card.getAttribute('href'), location.href).searchParams.get('id'), st = byId[id];
-          const foot = card.querySelector('.n-news-card-bottom');
-          if (st && foot && leadCast(st).length) foot.insertAdjacentHTML('afterbegin', faces(st));
-        }
-      };
-      decorate(); new MutationObserver(decorate).observe(grid, { childList: true });
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
-  }
 })(window);

@@ -10,7 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..', '..');
-const SOURCES = ['network-v29.css', 'league-extras-v33.css', 'taste-v40.css', 'css/cte-homepage.css', 'css/cte-explore.css', 'css/cte-navigation.css', 'css/cte-quality.css', 'install-card-v36.css'];
+const SOURCES = ['network-v29.css', 'league-extras-v33.css', 'taste-v40.css', 'css/cte-homepage.css', 'css/cte-explore.css', 'css/cte-quality.css', 'install-card-v36.css'];
 const PROPS = /^(color|background|background-color|background-image|border|border-(top|right|bottom|left|color|block|inline)(-color)?|outline|outline-color|fill|stroke|box-shadow|text-decoration-color|caret-color|accent-color|-webkit-text-fill-color|-webkit-text-stroke)$/;
 const GOLD = '#e6b84a', GOLD_BRIGHT = '#f6d57a', ON_GOLD = '#171204';
 

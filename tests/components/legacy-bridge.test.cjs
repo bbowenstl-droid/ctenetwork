@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const bridge=fs.readFileSync('css/cte-legacy-bridge.css','utf8');
 const tokens=fs.readFileSync('css/cte-tokens.css','utf8');
-const pages=['index.html','news.html','standings.html','records.html'];
+const pages=['league.html','standings.html','records.html'];
 assert.match(bridge,/body:is\(\.n-app,\.n-legacy\)/);
 assert.match(bridge,/--n-red:var\(--cte2-accent\)/);
 assert.match(bridge,/prefers-reduced-motion:reduce/);

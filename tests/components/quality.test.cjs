@@ -12,7 +12,7 @@ assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(css,/forced-colors:active/);
 assert.match(css,/min-height:44px/);
 assert.match(css,/:focus-visible/);
-for(const name of ['index.html','history-lab.html','playoff-war-room.html','news.html']){
+for(const name of ['index.html','league.html','history-lab.html','playoff-war-room.html','news.html']){
  const html=fs.readFileSync(name,'utf8');
  assert.match(html,/<html lang="en">/,'language on '+name);
  assert.match(html,/<meta name="viewport"/,'viewport on '+name);
