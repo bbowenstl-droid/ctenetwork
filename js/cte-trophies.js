@@ -48,7 +48,7 @@
       const last = consolationLast(input.losers, games, playoffStart);
       const toilet = input.recorded?.toiletBowlOwnerId || (last ? ownerOf(last.roster) : null);
       if (toilet) out.trophies.push({ key: 'toilet-bowl', title: 'Toilet Bowl Trophy', owner: toilet, detail: 'Finished last in the consolation bracket', basis: input.recorded?.toiletBowlOwnerId ? 'Recorded by the commissioner' : 'Sleeper consolation bracket, decided Week ' + last.week });
-      if (ranked.length) { const r = ranked[ranked.length - 1]; out.trophies.push({ key: 'last-place', title: 'Last Place Trophy', owner: input.recorded?.lastPlaceOwnerId || ownerOf(r.roster_id), detail: recordOf(r) + ' · ' + pf(r).toFixed(2) + ' points for — pays the engraving bill', basis: 'Final Sleeper standings: record, then points for' }); }
+      if (ranked.length) { const r = ranked[ranked.length - 1]; out.trophies.push({ key: 'last-place', title: 'Last Place Trophy', owner: input.recorded?.lastPlaceOwnerId || ownerOf(r.roster_id), detail: recordOf(r) + ' · ' + pf(r).toFixed(2) + ' points for', basis: 'Final Sleeper standings: record, then points for' }); }
     }
     if (ranked.length && ranked.some(r => Number(r.settings?.wins || 0) > 0)) {
       const best = ranked[0], points = rosters.slice().sort((a, b) => pf(b) - pf(a))[0];

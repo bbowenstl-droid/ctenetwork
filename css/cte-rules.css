@@ -1,0 +1,48 @@
+/* CTE rulebook (rules.html). Scoped to .rb; colors come from css/cte-theme.css tokens. */
+.rb{--rb-top:88px}
+.rb :where(ul,ol,p,h2,h3){margin:0}
+.rb .n-page-head{margin-bottom:26px}
+.rb-quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));list-style:none;padding:0;border:1px solid var(--g-line);border-radius:14px;overflow:hidden;background:var(--g-line);gap:1px}
+.rb-quick a{display:block;height:100%;box-sizing:border-box;padding:14px 16px;background:var(--g-surface);color:var(--g-ink);text-decoration:none}
+.rb-quick span{display:block;font-size:13px;color:var(--g-muted)}
+.rb-quick strong{display:block;margin-top:4px;font-size:17px;font-weight:700}
+.rb-find{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:26px 0 30px}
+.rb-find label{font-size:15px;font-weight:650}
+.rb-find input{flex:1 1 260px;max-width:420px;min-height:46px;box-sizing:border-box;padding:10px 14px;border:1px solid var(--g-line-strong);border-radius:10px;background:var(--g-sunken);color:var(--g-ink);font:inherit;font-size:16px}
+.rb-find input::placeholder{color:var(--g-faint);opacity:1}
+.rb-find p{font-size:14px;color:var(--g-muted)}
+.rb-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;align-items:start}
+.rb-toc{position:sticky;top:var(--rb-top);max-height:calc(100vh - var(--rb-top) - 20px);overflow:auto}
+.rb-toc summary{font-size:15px;font-weight:700;padding:8px 0;cursor:pointer}
+.rb-toc ol{list-style:none;padding:0}
+.rb-toc a{display:grid;grid-template-columns:26px 1fr;padding:8px 0;font-size:14px;line-height:1.35;color:var(--g-muted);text-decoration:none}
+.rb-toc a span{color:var(--g-gold);font-variant-numeric:tabular-nums}
+.rb-toc a:hover,.rb-toc a[aria-current]{color:var(--g-ink)}
+.rb-toc a[aria-current]{font-weight:700}
+.rb-rule{scroll-margin-top:var(--rb-top)}
+.rb-rule+.rb-rule{margin-top:58px}
+.rb-rule>header{border-bottom:2px solid var(--g-gold);padding-bottom:10px}
+.rb-rule>header p{font-size:14px;font-weight:700;color:var(--g-gold)}
+.rb-rule>header h2{font-family:var(--g-display);font-weight:800;font-size:clamp(30px,4vw,42px);line-height:1;margin-top:4px;color:var(--g-ink);text-wrap:balance}
+.rb-sec{padding:20px 0;border-bottom:1px solid var(--g-line);scroll-margin-top:var(--rb-top)}
+.rb-sec h3{display:grid;grid-template-columns:52px 1fr;font-size:18px;line-height:1.35;font-weight:700;color:var(--g-ink)}
+.rb-sec h3 a{color:var(--g-gold);text-decoration:none;font-variant-numeric:tabular-nums}
+.rb-sec h3 a:hover{text-decoration:underline}
+.rb-text{margin:8px 0 0 52px;font-size:16px;line-height:1.6;color:#d9dce2}
+.rb-text>p,.rb-text>ul{max-width:66ch}
+.rb-text>*+*{margin-top:12px}
+.rb-text ul{padding-left:20px}
+.rb-text li+li{margin-top:4px}
+.rb-text a{color:var(--g-gold-bright);text-underline-offset:3px}
+.rb-table{max-width:640px}
+.rb-table .g-table :is(th,td){white-space:normal;font-size:15px;padding:10px 16px;vertical-align:top}
+.rb-table .g-table tbody th{font-weight:600;color:var(--g-ink)}
+.rb-table .g-table thead th{font-size:13px;letter-spacing:0;text-transform:none;color:var(--g-muted)}
+.rb-table .g-table .num{text-align:right;white-space:nowrap}
+.rb-example{max-width:64ch;padding:12px 16px;border-radius:10px;background:var(--g-raised);font-size:15px}
+.rb-example p{margin-top:2px}
+.rb-sec:target{background:linear-gradient(90deg,var(--g-gold-wash),transparent 70%)}
+.rb [hidden]{display:none!important}
+@media(max-width:1000px){.rb-quick{grid-template-columns:repeat(3,minmax(0,1fr))}.rb-layout{grid-template-columns:minmax(0,1fr);gap:26px}.rb-toc{position:static;max-height:none;border:1px solid var(--g-line);border-radius:12px;padding:4px 16px}.rb-toc a{min-height:44px;align-items:center;box-sizing:border-box}.rb-toc summary{min-height:44px;box-sizing:border-box;padding:12px 0}}
+@media(max-width:600px){.rb-quick{grid-template-columns:repeat(2,minmax(0,1fr))}.rb-sec h3{grid-template-columns:46px 1fr;font-size:17px}.rb-text{margin-left:0}.rb-table .g-table :is(th,td){padding:10px 12px}}
+@media print{.n-topbar,.n-navigation,.n-footer,.rb-find,.rb-toc{display:none!important}.rb-layout{display:block}.rb-sec{break-inside:avoid}}
