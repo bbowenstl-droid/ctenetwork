@@ -1,0 +1,45 @@
+name: CTE auto update
+# Keeps the site current without anyone touching it:
+#   on a push    new or edited stories enter the news index and get their link preview
+#   every day    finished games get final-score previews, and a week Sleeper has made final gets a "By the numbers" story
+# Commits only data/news-index.js, share/ and that one story file. To pause it: Actions > CTE auto update > Disable workflow.
+on:
+  push:
+    branches: [main]
+    paths: ['news*.js', 'data/league-data.js', 'js/cte-crests.js', 'tools/share/**', 'tools/build-news.cjs']
+  schedule:
+    - cron: '20 11 * 9-12,1 *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cte-auto-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install the picture maker (not shipped with the site)
+        run: |
+          mkdir -p /tmp/qa && cd /tmp/qa && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-inter >/dev/null 2>&1 || true
+      - name: By the numbers
+        if: github.event_name != 'push'
+        run: node tools/build-numbers.cjs || echo "::warning::Sleeper did not answer. Tomorrow's run will try again."
+      - run: node tools/build-news.cjs
+      - run: NODE_PATH=/tmp/qa/node_modules node tools/share/build-cards.cjs
+      - run: node tools/check-syntax.cjs
+      - name: Publish what changed
+        run: |
+          git add -A share data/news-index.js
+          git add news-*-by-the-numbers.js 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Already current"; exit 0; fi
+          git config user.name "cte-auto-update"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "auto: news index, previews and final scores"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done; exit 1

@@ -25,6 +25,7 @@ function splitRecords(weeks,lookup){
 }
 window.CTE_Quality={playoffField,splitRecords};
 const article=document.getElementById('article');
+Promise.resolve(window.CTE_STORY_READY).then(()=>{
 if(article&&article.querySelector('.article-header')){
  const story=(window.CTE_NEWS||[]).find(s=>s.id===new URLSearchParams(location.search).get('id'));
  if(story){
@@ -35,4 +36,5 @@ if(article&&article.querySelector('.article-header')){
   const section=document.createElement('section');section.className='n-related';section.setAttribute('aria-labelledby','relatedHeading');section.innerHTML=`<div class="n-section-head"><h2 id="relatedHeading">Keep the receipts coming.</h2></div><div class="n-related-grid">${related.map(s=>`<a href="article.html?id=${encodeURIComponent(s.id)}"><span class="n-label">${esc(s.category)} · ${esc(s.date)}</span><h3>${esc(s.title)}</h3></a>`).join('')}</div>`;article.after(section);
  }
 }
+});
 })();

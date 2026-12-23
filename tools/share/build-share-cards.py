@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build Facebook/iMessage link previews for CTE Network.
+"""RETIRED as a command (Dec 23, 2026): link previews now come from build-cards.cjs. Kept because
+build-sotu-cards.py borrows its drawing code.
+
+Build Facebook/iMessage link previews for CTE Network.
 
 For every newsroom article this writes:
   share/<id>.html  - tiny page with Open Graph + Twitter tags that forwards
@@ -186,4 +189,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit("Retired. Use: node tools/share/build-cards.cjs")

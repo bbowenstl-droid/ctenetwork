@@ -6,7 +6,7 @@
  * Owners come from the story text (CTE_StoryKit), not hand-entered lists.
  * Pure presentation: no data is fetched and no numbers are changed.
  */
-(function () {
+Promise.resolve(window.CTE_STORY_READY).then(function () {
   'use strict';
   const article = document.getElementById('article');
   const id = new URLSearchParams(location.search).get('id');
@@ -62,4 +62,4 @@
       pick.map(s => '<a href="article.html?id=' + encodeURIComponent(s.id) + '"><span class="ax-rel-meta">' + esc(s.category) + ' · ' + esc(date(s.date)) + '</span><strong>' + esc(window.CTE_StoryKit ? CTE_StoryKit.clean(s.title) : s.title) + '</strong><span class="ax-rel-faces">' + leadCast(s).map(o => avatar(o, 'sm')).join('') + '</span></a>').join('') + '</div>';
     (talk || article).after(rel);
   }
-})();
+});

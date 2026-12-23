@@ -37,8 +37,18 @@ Real iPhone Safari, full device/accessibility/performance checks, and deployed i
 6. Roll back by reverting the release merge through a new commit and verifying the Pages redeployment. Never force-push main. Backend rollback is separate: preserve a verified copy of existing database rules and avoid destructive schema migrations.
 
 ## Broadcast features (2026-12-22)
-- New stories need nothing extra: story art picks its crests from the owners named in the story.
+- See "Adding a story" below. New stories need nothing extra: story art picks its crests from the owners named in the story.
 - New season: update `data/league-data.js` and `data/cte-calendar.js` as before. The matchup page, bracket, timeline and trophy case follow. The reveal re-arms per season.
 - New franchise or name: add a crest function and tones in `js/cte-crests.js`. Without one, a lettered plate is used.
 - Inspect frames: `__stage.seek(ms)`, `__bracket.seek(ms)`, `__champ.seek(ms)`, `__tl.go(step, ms)`, `__case.pose(y, x)` in the console.
 - Tests: `tests/components/matchup-open.test.cjs`, `tests/components/timeline.test.cjs`. The second one fails if sample data reaches the site.
+
+## Adding a story (changed 2026-12-23)
+1. Add one file in the root named `news-YYYY-MM-DD-short-name.js` that does `window.CTE_NEWS.unshift({ id, date, category, author, title, subtitle, excerpt, body })`.
+2. Push it. **No script tags are needed on any page.** `CTE auto update` adds it to `data/news-index.js` and draws its link preview, usually within three minutes. To do it by hand: `node tools/build-news.cjs`.
+3. Post `share/<id>.html` (the Share button does this) so the preview picture shows.
+
+## What runs by itself
+- `CTE auto update`: on every story push, and daily at 11:20 UTC from September to January. Redraws previews whose facts changed and writes the "By the numbers" story when Sleeper makes a week final. Pause it under Actions.
+- `CTE readability`: on every design change. Fails if text blends into its background, a page scrolls sideways or a script breaks.
+- Locally: `NODE_PATH=<playwright> node tools/qa/contrast.cjs`, `node tools/share/build-cards.cjs`, `node tools/build-numbers.cjs --week=15 --print`.

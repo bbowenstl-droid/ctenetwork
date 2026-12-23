@@ -1,0 +1,10 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const R = require('../../js/cte-receipts.js');
+const slots = ['QB', 'RB', 'FLEX', 'BN', 'BN'], pos = { q: 'QB', r: 'RB', w: 'WR', t: 'TE', q2: 'QB' }, posOf = id => pos[id];
+const row = (o = {}) => ({ starters: ['q', 'r', 'w'], starters_points: [18, 3, 9], players: ['q', 'r', 'w', 't', 'q2'], players_points: { q: 18, r: 3, w: 9, t: 25, q2: 20 }, ...o });
+const game = (a, b, o = {}) => ({ state: 'final', week: 16, label: 'Semifinal', knockout: true, sides: [{ id: 'jacob', name: 'Jacob', score: a }, { id: 'carter', name: 'Carter', score: b }], ...o });
+test('bench blunder respects the slot: a tight end cannot replace a back, but can replace the flex', () => { const b = R.blunder(row(), slots, posOf); assert.equal(b.bench, 't'); assert.equal(b.start, 'w'); assert.equal(b.gain, 16); });
+test('no blunder when the bench did worse', () => { assert.equal(R.blunder(row({ players_points: { q: 18, r: 3, w: 9, t: 1, q2: 2 } }), slots, posOf), null); });
+test('only claims the swap wins when it beats the margin', () => { const f = R.facts(game(110, 100), [row(), row()], slots, posOf).find(x => x.key === 'bench1'); assert.equal(f.cost, true); assert.match(R.words(f, game(110, 100), id => id), /wins the game/); const g = R.facts(game(140, 100), [row(), row()], slots, posOf).find(x => x.key === 'bench1'); assert.equal(g.cost, false); assert.doesNotMatch(R.words(g, game(140, 100), id => id), /wins/); });
+test('beatdown needs 30', () => { assert.ok(R.facts(game(140, 100), [row(), row()], slots, posOf).some(x => x.key === 'beat')); assert.ok(!R.facts(game(120, 100), [row(), row()], slots, posOf).some(x => x.key === 'beat')); });
+test('nothing but the poster before kickoff, and no final claims while live', () => { assert.deepEqual(R.facts(game(null, null, { state: 'upcoming' }), [row(), row()], slots, posOf).map(x => x.key), ['poster']); assert.ok(R.facts(game(50, 20, { state: 'live' }), [row(), row()], slots, posOf).every(x => !/bench|beat|final/.test(x.key))); });

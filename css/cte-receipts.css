@@ -1,0 +1,20 @@
+/* Share pictures: the bar that opens them and the sheet that shows them. */
+.rc-bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 34px}
+.rc-bar:empty{display:none}
+.rc-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border:1px solid #a9b4c6;border-radius:6px;background:#fff;color:#173cac;font:700 16px/1 Geist,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.rc-btn.is-main{border-color:#173cac;background:#173cac;color:#fff}
+.rc-btn:hover{border-color:#14318f}.rc-btn.is-main:hover{background:#14318f}
+.rc-btn:disabled{opacity:.6;cursor:default}
+.rc-btn:focus-visible,.rc-pick button:focus-visible{outline:3px solid #173cac;outline-offset:3px}
+.rc{width:min(480px,calc(100vw - 20px));max-height:calc(100dvh - 20px);box-sizing:border-box;padding:16px;border:0;border-radius:12px;background:#fff;color:#141a26;font:16px/1.45 Geist,-apple-system,"Segoe UI",Arial,sans-serif;overflow:auto;color-scheme:light}
+.rc::backdrop{background:rgba(8,13,26,.72)}
+.rc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.rc-head h2{margin:0;font:800 27px/1 Barlow67,"Arial Narrow",Arial,sans-serif;color:#141a26}
+.rc-head button{width:44px;height:44px;margin:-6px -8px -6px 0;border:0;background:none;color:#141a26;font-size:28px;line-height:1;cursor:pointer}
+.rc-pick{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:3px 16px;scrollbar-width:none}
+.rc-pick button{flex:none;min-height:44px;padding:0 14px;border:1px solid #a9b4c6;border-radius:6px;background:#fff;color:#2b3342;font:650 15px/1 Geist,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer}
+.rc-pick button[aria-pressed=true]{border-color:#0b0d12;background:#0b0d12;color:#fff}
+.rc-img{display:block;width:auto;max-width:100%;max-height:56dvh;margin:0 auto;aspect-ratio:4/5;background:#0b0d12}
+.rc-do{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.rc-do .is-main{grid-column:1/-1}
+.rc-say{min-height:1.4em;margin:10px 0 0;color:#566176;font-size:14px;text-align:center}

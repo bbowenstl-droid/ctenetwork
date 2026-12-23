@@ -31,3 +31,7 @@
 - 2026-12-22: Intros play once per phone, skip on tap, and never cover the score. Reduced motion gets the finished board.
 - 2026-12-22: The champion reveal fires only when the title week is scored and does not contradict the commissioner's recorded champion.
 - 2026-12-22: Three.js (r160, MIT, `assets/vendor/`) is imported only by the trophy case. Sample data lives only in the preview repo.
+- 2026-12-23: Win odds come from `js/cte-live.js` everywhere (matchup, Scores, league home). Sleeper's undocumented weekly projections, scored with league settings, shrink with the game clock from ESPN's public scoreboard; Sleeper's schedule is the fallback, and with no feed the odds disappear and scores stay. Backtest on 2026 weeks 1 to 15: 65 of 88 games called before kickoff. This replaces the season-average model from 2026-11-16, which remains only as a fallback on the league home.
+- 2026-12-23: Lists load `data/news-index.js`; a story's own file loads only when it is opened.
+- 2026-12-23: The automatic "By the numbers" story states final scores only. It has no jokes, no predictions, starts with Week 16 2026 and never takes the lead spot from a written story less than five days older.
+- 2026-12-23: Each matchup has its own comment thread, `matchup-<season>-<week>-<owner>-<owner>` with owners in alphabetical order.

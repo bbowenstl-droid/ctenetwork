@@ -9,7 +9,7 @@
  * Data:
  *   book/<season>/talk/<thread>/<pushId> = { owner, text (1–400 chars), at: server time }
  *   book/<season>/reacts/<thread>/<owner> = 'fire' | 'laugh' | 'skull' | 'cap' | 'trash'
- * <thread> is an article id or 'lounge'.
+ * <thread> is an article id, 'lounge', or 'matchup-<season>-<week>-<owner>-<owner>' for a game.
  *
  * If the database refuses reads (rules not deployed yet) or is unreachable, every
  * Talk section on the page stays hidden — nothing broken is ever shown.
@@ -187,8 +187,9 @@
     try {
       const items = await Talk.recent(opts.limit || 5);
       const stories = root.CTE_NEWS || [];
-      const titleOf = t => t === 'lounge' ? 'League Lounge' : (stories.find(s => s.id === t)?.title || 'a story');
-      const hrefOf = t => t === 'lounge' ? 'league-lounge.html#talk' : 'article.html?id=' + encodeURIComponent(t) + '#talk';
+      const game = t => /^matchup-(\d{4})-(\d{1,2})-([a-z]+)-([a-z]+)$/.exec(t);
+      const titleOf = t => game(t) ? ownerName(game(t)[3]) + ' vs. ' + ownerName(game(t)[4]) : t === 'lounge' ? 'League Lounge' : (stories.find(s => s.id === t)?.title || 'a story');
+      const hrefOf = t => game(t) ? 'matchup.html?season=' + game(t)[1] + '&week=' + game(t)[2] + '&owners=' + game(t)[3] + '-' + game(t)[4] + '#moTalk' : t === 'lounge' ? 'league-lounge.html#talk' : 'article.html?id=' + encodeURIComponent(t) + '#talk';
       host.innerHTML = items.length ? items.map(x => '<li><a href="' + hrefOf(x.thread) + '">' + avatar(x.owner) + '<span><span class="tk-feed-meta"><strong>' + esc(ownerName(x.owner)) + '</strong> on ' + esc(titleOf(x.thread)) + ' · ' + esc(ago(x.at)) + '</span><span class="tk-feed-text">' + esc(x.text) + '</span></span></a></li>').join('')
         : '<li class="tk-empty"><a href="league-lounge.html#talk">Nobody’s talking yet. Start something in the League Lounge.</a></li>';
       section.hidden = false;

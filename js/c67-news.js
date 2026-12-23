@@ -11,7 +11,7 @@
   const section = s => {
     const c = cat(s);
     if (/sportsbook|receipts|scaries|sideline/.test(c)) return 'columns';
-    if (/recap/.test(c)) return 'recaps';
+    if (/recap|by the numbers/.test(c)) return 'recaps';
     if (/power rank/.test(c)) return 'rankings';
     if (/trade|draft/.test(c)) return 'moves';
     if (/preview|picture|watch|madness|spotlight/.test(c)) return 'previews';
@@ -25,6 +25,7 @@
   /** A recap's final score, only when the story states it as "A over B" beside the numbers, winner first. */
   function finalScore(s, who) {
     if (section(s) !== 'recaps' || who.length < 2) return null;
+    if (s.src) return s.final || null;
     const text = String(s.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), [a, b] = who.map(K.name);
     for (const [w, l] of [[a, b], [b, a]]) {
       const m = text.match(new RegExp('\\b' + w + ' (?:over|beat|def\\.) (?:No\\. \\d+ )?' + l + '\\s*[|:]?\\s*(\\d{2,3}\\.\\d{2})\\s*[–-]\\s*(\\d{2,3}\\.\\d{2})'));
@@ -54,27 +55,29 @@
 
   /* ---------- Front page ---------- */
   function front() {
-    const [lead, ...rest] = stories; if (!lead) return;
+    // The automatic numbers story never pushes a written one off the top unless the written one is several days old.
+    const auto = s => /by the numbers/.test(cat(s)), written = stories.find(s => !auto(s)), first = stories[0]; if (!first) return;
+    const lead = auto(first) && written && Date.parse(first.date) - Date.parse(written.date) <= 4 * 864e5 ? written : first, rest = stories.filter(s => s !== lead);
     $('c7Lead').innerHTML = `<a href="${href(lead)}">${art(lead, 'is-lead')}${meta(lead)}<h1>${esc(clean(lead.title))}</h1><p>${esc(lead.subtitle || lead.excerpt)}</p><span class="c7-by">By ${esc(author(lead))}</span></a>`;
     $('c7Top').innerHTML = rest.slice(0, 3).map(card).join('');
     $('c7Latest').innerHTML = rest.slice(3, 9).map(line).join('');
-    const used = new Set(stories.slice(0, 10).map(s => s.id));
+    const used = new Set([lead, ...rest.slice(0, 9)].map(s => s.id));
     for (const box of document.querySelectorAll('[data-section]')) {
       const list = stories.filter(s => section(s) === box.dataset.section && !used.has(s.id)).slice(0, 3);
       box.querySelector('ol').innerHTML = list.map(line).join(''); box.hidden = !list.length;
     }
   }
-  function ticker(snap, week, rows) {
+  function ticker(snap, week, rows, paired) {
     const LE = window.CTE_LeagueEngine, season = window.CTE_LEAGUE_DATA.league.currentSeason, track = $('c7Scores');
     let status = LE.gameStatus(snap.league, week);
     if (status === 'live' && !rows.some(r => LE.score(r))) status = 'upcoming';
-    const games = LE.groupMatchups(rows).filter(p => p.length === 2);
+    const games = paired || LE.groupMatchups(rows).filter(p => p.length === 2);
     if (!games.length) return;
     $('c7Week').innerHTML = `<strong>Week ${week}</strong><span>${status === 'final' ? 'Final' : status === 'live' ? 'Live' : 'Upcoming'}</span>`;
     track.innerHTML = games.map(([a, b]) => {
       const pa = Number(LE.score(a) ?? 0), pb = Number(LE.score(b) ?? 0);
       const row = (r, p, ahead) => { const id = snap.lookup[String(r.roster_id)]?.ownerId; return `<span class="${ahead ? 'is-ahead' : ''}"><b>${esc(UI.owner(id).name)}</b><em>${status === 'upcoming' ? '' : p.toFixed(2)}</em></span>`; };
-      return `<a href="matchup.html?season=${esc(season)}&week=${week}&matchup=${encodeURIComponent(a.matchup_id)}">${row(a, pa, pa > pb)}${row(b, pb, pb > pa)}</a>`;
+      return `<a href="matchup.html?season=${esc(season)}&week=${week}&${a.matchup_id ? 'matchup=' + encodeURIComponent(a.matchup_id) : 'owners=' + [a, b].map(r => snap.lookup[String(r.roster_id)]?.ownerId).join('-')}">${row(a, pa, pa > pb)}${row(b, pb, pb > pa)}</a>`;
     }).join('');
     $('c7Strip').hidden = false;
   }
@@ -117,7 +120,12 @@
       T?.learn(snap.users, snap.rosters, snap.lookup); refreshArt();
       if (view !== 'front') return;
       table(UI.standingsRows(snap.rosters, snap.lookup)); $('c7League').classList.add('is-ready');
-      const week = Math.max(1, Number(snap.league?.settings?.leg || 1));
+      const LE = window.CTE_LeagueEngine, start = Number(snap.league?.settings?.playoff_week_start || 15), week = Math.max(1, Number(snap.league?.settings?.leg || 1)), done = LE.completedWeek(snap.league);
+      // Once a playoff round is final, the strip moves on to the next one. Pairings come from Sleeper's bracket.
+      if (week >= start && done >= week && week < start + 2 && window.CTE_Postseason) try {
+        const c = await window.CTE_Postseason.load({ season, week: week + 1 }), next = window.CTE_Postseason.games(c, week + 1).filter(g => g.label !== 'Consolation' && g.rows.every(Boolean));
+        if (next.length) return ticker(snap, week + 1, c.rowsByWeek[week + 1], next.map(g => g.rows));
+      } catch (_) { /* fall through to the finished week */ }
       ticker(snap, week, await S.getMatchups(id, week));
     } catch (_) { /* Stories stand on their own when Sleeper is unavailable. */ }
   }

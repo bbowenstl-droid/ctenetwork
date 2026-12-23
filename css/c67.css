@@ -300,3 +300,11 @@ html body.c7-league .profile-identity :is(h1,h2){font:800 clamp(40px,5vw,60px)/1
 body.sotu-page .sotu-hero h1{text-transform:none!important}
 @media(max-width:820px){.c7-archive{padding-top:20px}.c7-row .c7-art b,.c7-card .c7-art b{font-size:13.5cqw}}
 @media(max-width:360px){.c7-light .big-score{font-size:27px!important}.c7-light .matchup-vs{width:28px!important;height:28px!important}}
+
+/* odds on the score cards */
+.channel67 #scoreboard .gd-desk{margin:2px 12px 14px;color:#fff}
+.gd-odds{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.gd-odds b{font:italic 800 25px/1 var(--c7-head);font-variant-numeric:tabular-nums}
+.gd-odds i{position:relative;height:14px;overflow:hidden;background:var(--b)}
+.gd-odds i::before{content:"";position:absolute;inset:0 auto 0 -4px;width:calc(var(--cut) + 4px);background:var(--a);border-right:4px solid #101b33;transform:skewX(-8deg)}
+.gd-desk p{margin:9px 0 0;font-size:14px;line-height:1.4;color:#e4ebf7}

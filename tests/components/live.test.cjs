@@ -1,0 +1,14 @@
+const test = require('node:test'), assert = require('node:assert/strict');
+const L = require('../../js/cte-live.js');
+const info = (over = {}) => ({ players: { q: { name: 'Quinn Back', pos: 'QB', team: 'AAA', proj: 18 }, w: { name: 'Will Wide', pos: 'WR', team: 'BBB', proj: 14 }, k: { name: 'Kick Er', pos: 'K', team: 'BBB', proj: 8 }, d: { name: 'Dee Fence', pos: 'DEF', team: 'AAA', proj: 7 }, b: { name: 'Bye Guy', pos: 'RB', team: 'ZZZ', proj: 0 } }, games: { AAA: { state: 'pre', left: 1 }, BBB: { state: 'pre', left: 1 }, ...over } });
+const row = (starters, pts) => ({ starters, starters_points: pts, points: pts.reduce((a, b) => a + b, 0) });
+const done = { state: 'post', left: 0 };
+test('scoring uses the league rules and pays long field goals', () => { assert.equal(L.score({ rec: 5, rec_yd: 50, junk: 9 }, { rec: 1, rec_yd: .1 }), 10); assert.equal(L.score({ fgm_50p: 2 }, { fgm_50_59: 5, fgm_60p: 6 }), 10); });
+test('clock share', () => { assert.equal(L.share(1, 900), 1); assert.equal(L.share(3, 900), .5); assert.equal(L.share(5, 300), .02); });
+test('before kickoff the better projection is favoured and nothing is needed yet', () => { const o = L.outlook(row(['q'], [0]), row(['w'], [0]), info()); assert.ok(o.pA > .5 && o.pA < .8); assert.equal(o.started, false); assert.equal(L.need(o, 'A', 'B'), null); });
+test('last man standing names the player and the number', () => { const o = L.outlook(row(['q'], [30]), row(['w', 'k'], [15.8, 0]), info({ AAA: done, BBB: { state: 'pre', left: 1 } })); const o2 = L.outlook(row(['q'], [30]), row(['q', 'k'], [15.8, 0]), info({ AAA: done })); assert.equal(L.need(o2, 'Jacob', 'Carter'), 'Carter needs more than 14.20 from Kick Er.'); assert.ok(o2.pA > .8); assert.match(L.need(o, 'Jacob', 'Carter'), /from Will Wide and Kick Er/); });
+test('trailing with nobody left is only out, not final', () => { const i = info({ AAA: done }); const o = L.outlook(row(['w'], [12]), row(['q'], [10]), i); assert.equal(L.need(o, 'A', 'B'), 'B is out of players and trails by 2.00.'); assert.ok(o.pA >= .95); });
+test('all played is decided but still pending Sleeper', () => { const o = L.outlook(row(['q'], [10]), row(['w'], [12]), info({ AAA: done, BBB: done })); assert.equal(o.pA, .01); assert.match(L.need(o, 'A', 'B'), /B is up 2.00, pending/); });
+test('a player who scored zero in a finished game is not waiting', () => { assert.equal(L.side(row(['w'], [0]), info({ BBB: done })).left.length, 0); });
+test('defence slides from projection to score', () => { const s = L.side(row(['d'], [10]), info({ AAA: { state: 'in', left: .5 } })); assert.equal(s.projected, 8.5); });
+test('bye and empty slots add nothing', () => { const s = L.side(row(['b', '0'], [0, 0]), info()); assert.equal(s.projected, 0); assert.equal(s.left.length, 0); });

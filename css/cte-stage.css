@@ -107,3 +107,18 @@ html body.c7.mo-page main.n-main.mo-main{max-width:none!important;padding:0!impo
 .mo-body a{color:#173cac;font-weight:600}
 @media(min-width:900px){.mo{height:calc(100svh - 60px);max-height:900px;--bug:68px}.mo-67{width:84px;font-size:38px}.mo-bug-scores div{font-size:29px;padding:0 22px}.mo-bug-state{padding:0 22px;font-size:15px}.mo-bug-state strong{font-size:23px}.mo-state{font-size:19px}.mo-tag{font-size:30px}.mo-bug .mo-67{padding:0}}
 @media(max-width:760px){.mo-cols,.mo-games{grid-template-columns:1fr;gap:12px}.mo-body{padding:24px 16px 0}.mo-replay span{display:none}}
+
+/* the desk: odds, pace and what the other side needs */
+.mo-body{--g-canvas:#fff;--g-surface:#fff;--g-raised:#f1f4f9;--g-sunken:#f1f4f9;--g-line:#d8dde6;--g-line-strong:#a9b4c6;--g-ink:#141a26;--g-muted:#2b3342;--g-faint:#566176;--g-gold:#173cac;--g-gold-bright:#173cac;--g-gold-wash:#e3ebfb}
+.mo-odds{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.mo-odds b{font:italic 800 44px/.8 Barlow67,"Arial Narrow",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mo-odds .mo-cut{height:30px;margin:0}.mo-odds .mo-cut i{transform:skewX(-8deg);left:-8px;width:calc(var(--cut) + 8px);border-right-width:6px;transition:width .5s cubic-bezier(.2,.9,.25,1)}
+.mo-exp{display:flex;justify-content:space-between;gap:16px;margin-top:10px;font-weight:700}
+.mo-exp span+span{text-align:right}.mo-exp small{display:block;color:#566176;font-size:14px;font-weight:500}
+.mo-need{margin:16px 0 0;padding:13px 16px;background:#0b0d12;color:#fff;font-size:17px;font-weight:650;line-height:1.35;text-wrap:pretty}
+.mo-flip{margin:0 0 18px;padding:11px 16px;background:#c8202c;color:#fff;font-weight:650}.mo-flip b{margin-right:6px;font:italic 800 21px/1 Barlow67,"Arial Narrow",Arial,sans-serif}
+#moDesk .mo-note{margin:12px 0 0}
+.mo-lines td small{display:block;margin-top:3px;color:#566176;font-size:13px}.mo-lines td small.is-on{color:#c8202c;font-weight:650}
+.mo-lines td b.is-pre{color:#566176}.mo-empty{color:#c8202c;font-style:normal;font-weight:650}
+.mo-body .tk button[type=submit],.mo-body .tk-link-row button{color:#fff}
+@media(prefers-reduced-motion:reduce){.mo-odds .mo-cut i{transition:none}}

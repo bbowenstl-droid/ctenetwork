@@ -1,0 +1,33 @@
+<!doctype html><!-- Template for link previews. tools/share/build-cards.cjs opens it, calls render(card) and takes a 1200 x 630 picture. Not linked from the site. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Card</title>
+<script src="../../data/league-data.js"></script><script src="../../js/cte-crests.js"></script><script src="../../js/cte-teams.js"></script><script src="../../js/cte-story-kit.js"></script><script src="../../js/cte-stage.js"></script>
+<style>
+@font-face{font-family:B;font-weight:800;src:url(../../assets/fonts/barlow-condensed-latin-800-normal.woff2)}@font-face{font-family:B;font-weight:800;font-style:italic;src:url(../../assets/fonts/barlow-condensed-latin-800-italic.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;background:#0b0d12;font-family:B,Arial;font-weight:800}
+#c{position:relative;width:1200px;height:630px;overflow:hidden;background:#173cac;color:#fff}
+.bug{position:absolute;z-index:5;left:44px;top:34px;display:flex;align-items:center;gap:18px;font-size:36px}.bug i{display:grid;place-items:center;width:74px;height:56px;background:#fff;color:#173cac;font-size:50px;transform:skewX(-8deg)}
+.art{position:absolute;inset:0 0 0 auto;width:560px}.art span{position:absolute;inset:0;background:var(--t);overflow:hidden}
+.art canvas{position:absolute;inset:0;opacity:.2}.art svg{position:absolute;filter:none}
+.art.n1{clip-path:polygon(89px 0,100% 0,100% 100%,0 100%)}.art.n1 svg{width:500px;height:500px;left:56px;top:65px}
+.art.n2{clip-path:polygon(89px 0,100% 0,100% 100%,0 100%)}.art.n2 span:first-child{clip-path:polygon(0 0,100% 0,100% calc(50% - 43px),0 calc(50% + 35px))}.art.n2 span:last-child{clip-path:polygon(0 calc(50% + 47px),100% calc(50% - 31px),100% 100%,0 100%)}.art.n2{background:#0b0d12}
+.art.n2 svg{width:310px;height:310px}.art.n2 span:first-child svg{left:180px;top:-4px}.art.n2 span:last-child svg{left:100px;bottom:-2px}
+.art.n0 img{position:absolute;width:560px;height:630px;object-fit:cover}.art.talent{background:#101b33}.art.talent img{position:absolute;left:66px;bottom:0;height:600px;width:480px;object-fit:contain;object-position:50% 100%}
+.edge{position:absolute;right:560px;top:0;width:12px;height:100%;background:#0b0d12;transform:translateX(50px) skewX(-8.05deg)}
+.copy{position:absolute;left:44px;top:112px;width:556px;bottom:36px;display:flex;flex-direction:column;justify-content:center}
+h1{line-height:.98;text-wrap:balance}.cat{align-self:flex-start;margin-bottom:20px;padding:6px 14px 4px;background:#0b0d12;font-size:30px}
+.sub{margin-top:20px;font-family:Geist,Inter,"Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:26px;line-height:1.35;color:#dbe4fb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.league{background:#0b0d12!important}.league .bug i{color:#0b0d12;background:#e6b84a}.league h1{color:#e6b84a}
+.team h1{font-style:italic;text-transform:uppercase;color:#fbf4e2;-webkit-text-stroke:22px #0b0d12;paint-order:stroke fill;padding:12px}.team{background:var(--t)!important;color:#0b0d12}.team .bug{color:#0b0d12}.team .sub{color:#0b0d12;font-size:34px;padding-left:14px}.team .edge{display:none}.team .art{clip-path:none!important}.team .art canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%)}.team .copy{width:700px}.league .edge{display:none}.league .art img{-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 40%)}
+</style></head><body><div id="c"></div><script>
+const esc = CTE_StoryKit.esc, fr = id => CTE_Teams.franchiseOf(id);
+const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+function slab(id) { const t = CTE_Crests.tones(fr(id)); return `<span style="--t:${t[0]}"><canvas width="560" height="630" data-p="${fr(id)}" data-c="${t[1]}"></canvas>${CTE_Crests.svg(fr(id))}</span>`; }
+window.render = async k => {
+  const c = document.getElementById('c'); c.className = k.kind; c.style.cssText = k.kind === 'team' ? `--t:${CTE_Crests.tones(fr(k.who[0]))[0]}` : '';
+  const art = k.talent ? `<div class="art talent"><img src="../../${k.talent}"></div>` : k.who?.length ? `<div class="art n${Math.min(2, k.who.length)}">${k.who.slice(0, 2).map(slab).join('')}</div>` : '<div class="art n0"><img src="../../cte-league-logo.png"></div>';
+  c.innerHTML = `${art}<div class="edge"></div><div class="bug"><i>67</i>${k.kind === 'league' ? 'CTE League' : 'Channel 67 Sports'}</div><div class="copy">${k.cat ? `<p class="cat">${esc(k.cat)}</p>` : ''}<h1>${esc(k.title)}</h1>${k.sub ? `<p class="sub">${esc(k.sub)}</p>` : ''}</div>`;
+  for (const v of c.querySelectorAll('canvas')) { const g = v.getContext('2d'); g.fillStyle = g.strokeStyle = v.dataset.c; (CTE_MatchupStage.PATTERN[v.dataset.p] || CTE_MatchupStage.PATTERN.plain)(g, 560, 630, seeded(7)); }
+  await Promise.all([...c.querySelectorAll('img')].map(i => i.decode().catch(() => {}))); await document.fonts.load('800 40px B'); await document.fonts.load('italic 800 40px B'); await document.fonts.ready;
+  const h = c.querySelector('h1'), box = c.querySelector('.copy'); let px = k.kind === 'team' ? 190 : 88; const max = k.kind === 'team' ? 200 : 300; h.style.fontSize = px + 'px'; while (px > 34 && (h.scrollHeight > max || h.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight)) { px -= 2; h.style.fontSize = px + 'px'; }
+};
+</script></body></html>

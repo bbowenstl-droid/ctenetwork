@@ -59,6 +59,8 @@
   /** Every active owner the story actually talks about, most central first. */
   function ownersIn(s) {
     if (cache.has(s.id)) return cache.get(s.id);
+    // The news index carries the cast worked out from the full story, so lists never need the story itself.
+    if (s.cast) { const c = { all: s.cast.all, headline: s.cast.lead, mentions: s.cast.n || {} }; cache.set(s.id, c); return c; }
     const head = [s.title, s.subtitle, s.excerpt].join(' ');
     const body = counts(plain(s.body)), top = counts(head.replace(/\b([A-Z]{2,})\b/g, w => w[0] + w.slice(1).toLowerCase()));
     const firstAt = id => { const i = head.toLowerCase().search(new RegExp('\\b' + name(id).toLowerCase() + '\\b')); return top[id] ? i : Infinity; };

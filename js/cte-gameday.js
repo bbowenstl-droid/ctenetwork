@@ -53,14 +53,17 @@
     const status = opts.status || 'live', avg = opts.averages || null;
     const games = (pairs || []).filter(p => p.length === 2).map(([a, b]) => {
       const A = side(a, avg, status), B = side(b, avg, status);
+      const desk = opts.live && status !== 'final' && root.CTE_Live ? root.CTE_Live.outlook(a, b, opts.live) : null;
+      if (desk) for (const [mine, his] of [[A, desk.a], [B, desk.b]]) { mine.pending = his.left.length; mine.projected = his.projected; mine.baseline = round2(his.players.reduce((t, p) => t + p.proj, 0)); }
       const started = A.points > 0 || B.points > 0, final = status === 'final';
       const pending = A.pending + B.pending, margin = A.projected - B.projected;
       let pA = null;
       if (final) pA = A.points === B.points ? 0.5 : A.points > B.points ? 1 : 0;
+      else if (desk) pA = desk.pA;
       else if (avg) pA = pending ? phi(margin / (PER_STARTER_SD * Math.sqrt(pending))) : started ? (margin === 0 ? 0.5 : margin > 0 ? 1 : 0) : null;
       if (pA != null && !final && pending) pA = Math.min(0.99, Math.max(0.01, pA));
       const tags = [];
-      const fav = avg && Math.abs(A.baseline - B.baseline) >= UPSET_GAP ? (A.baseline > B.baseline ? 'A' : 'B') : null;
+      const fav = (avg || desk) && Math.abs(A.baseline - B.baseline) >= UPSET_GAP ? (A.baseline > B.baseline ? 'A' : 'B') : null;
       if (final) {
         if (A.points !== B.points && Math.abs(A.points - B.points) < PHOTO_FINISH) tags.push('photo-finish');
         if (fav && (fav === 'A' ? B.points > A.points : A.points > B.points)) tags.push('upset');
@@ -81,7 +84,7 @@
     }
     const live = games.filter(g => g.state === 'live');
     const tightest = (status === 'final' ? games : live).slice().sort((x, y) => Math.abs((status === 'final' ? x.a.points - x.b.points : x.a.projected - x.b.projected)) - Math.abs((status === 'final' ? y.a.points - y.b.points : y.a.projected - y.b.projected)))[0] || null;
-    return { status, games, topTeam: top, topPlayer: star, median, tightest, anyStarted: scored.length > 0, hasOutlook: !!avg };
+    return { status, games, topTeam: top, topPlayer: star, median, tightest, anyStarted: scored.length > 0, hasOutlook: !!(avg || opts.live) };
   }
 
   if (typeof module === 'object' && module.exports) { module.exports = { averages, model, phi, side }; return; }
@@ -169,7 +172,7 @@
   }
   function paint() {
     const host = doc.getElementById('homeScores'); if (!host || !ctx) return;
-    const m = model(ctx.pairs, { status: ctx.status, averages: avgCache, median: Number(ctx.league?.settings?.league_average_match) === 1 });
+    const m = model(ctx.pairs, { status: ctx.status, averages: avgCache, live: ctx.live, median: Number(ctx.league?.settings?.league_average_match) === 1 });
     ctx.model = m;
     if (!host.__gd) { host.classList.add('is-fresh'); root.setTimeout(() => host.classList.remove('is-fresh'), 1400); }
     set(host, m.games.length ? m.games.map(card).join('') : '<p class="n-empty">This week’s matchups haven’t been posted yet.</p>');
@@ -179,20 +182,21 @@
     const badge = doc.getElementById('cteGameDayState');
     if (badge) { const live = m.status === 'live' && m.anyStarted; badge.className = 'g-tag ' + (m.status === 'final' ? 'is-final' : live ? 'is-live' : ''); badge.innerHTML = m.status === 'final' ? 'Final' : live ? '<i aria-hidden="true"></i>Live' : 'Not started'; }
     const note = doc.getElementById('cteGameDayNote');
-    if (note) note.textContent = m.status === 'final' ? 'Week ' + ctx.week + ' is scored and final in Sleeper.' : m.hasOutlook ? 'Win outlook and projections are CTE estimates: every starter still on 0 is given his season average. They are not Sleeper projections.' : ctx.outlookState === 'failed' ? 'Live scores from Sleeper. The win outlook is unavailable right now.' : 'Live scores from Sleeper.';
+    if (note) note.textContent = m.status === 'final' ? 'Week ' + ctx.week + ' is scored and final in Sleeper.' : ctx.live ? 'Win odds are Channel 67 estimates from weekly projections, league scoring and the game clock.' : m.hasOutlook ? 'Win outlook and projections are CTE estimates: every starter still on 0 is given his season average. They are not Sleeper projections.' : ctx.outlookState === 'failed' ? 'Live scores from Sleeper. The win outlook is unavailable right now.' : 'Live scores from Sleeper.';
     try { root.dispatchEvent(new Event('cte:my-team')); } catch (_) {}
   }
   /** Called by network-v29.js once the week's rows are in. */
   function render(input) {
     const first = !ctx || ctx.week !== input.week || ctx.season !== input.season;
-    ctx = { ...input, pairs: input.groups, status: root.CTE_LeagueEngine.gameStatus(input.league, input.week), outlookState: avgCache ? 'ready' : 'loading' };
+    ctx = { ...input, live: !first && ctx.live || null, pairs: input.groups, status: root.CTE_LeagueEngine.gameStatus(input.league, input.week), outlookState: avgCache ? 'ready' : 'loading' };
     ctx.records = Object.fromEntries((input.standings || []).map(r => [r.ownerId, r.wins + '–' + r.losses + (r.ties ? '–' + r.ties : '')]));
     if (first) { avgCache = null; ctx.outlookState = 'loading'; last = new Map(); }
     paint();
     loadLabels().then(() => { if (ctx?.model?.topPlayer) paint(); });
     if (!avgCache && ctx.status !== 'final') {
       const mine = ctx;
-      loadAverages(ctx).then(a => { if (ctx.week !== mine.week) return; avgCache = a; ctx.outlookState = 'ready'; paint(); }).catch(() => { if (ctx.week === mine.week) { ctx.outlookState = 'failed'; paint(); } });
+      const desk = root.CTE_Live ? root.CTE_Live.load(ctx.league, ctx.week) : Promise.resolve(null);
+      desk.then(live => { if (live && ctx.week === mine.week) { ctx.live = live; ctx.outlookState = 'ready'; paint(); return avgCache || {}; } return loadAverages(ctx); }).then(a => { if (ctx.week !== mine.week) return; avgCache = a; ctx.outlookState = 'ready'; paint(); }).catch(() => { if (ctx.week === mine.week) { ctx.outlookState = 'failed'; paint(); } });
     }
     schedule();
   }
@@ -201,6 +205,7 @@
     try {
       const rows = await root.CTE_Sleeper.getMatchups(ctx.leagueId, ctx.week, { fresh: true });
       ctx.pairs = root.CTE_LeagueEngine.groupMatchups(rows).filter(p => p.length === 2);
+      if (ctx.live) ctx.live = await root.CTE_Live.load(ctx.league, ctx.week) || ctx.live;
       paint();
       const stamp = doc.getElementById('homeStamp'); if (stamp) stamp.textContent = 'Week ' + ctx.week + ' · Updated ' + new Date().toLocaleTimeString('en-US', { timeZone:'America/Chicago', hour: 'numeric', minute: '2-digit' }) + ' CT · Sleeper';
     } catch (_) { /* keep the last good scores on screen */ }
